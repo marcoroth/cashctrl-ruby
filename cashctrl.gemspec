@@ -21,17 +21,19 @@ Gem::Specification.new do |spec|
   spec.metadata["rubygems_mfa_required"] = "true"
 
   spec.files = Dir[
-    "{lib,sig}/**/*",
+    "{lib,sig,exe}/**/*",
     "README.md",
     "cashctrl.gemspec",
     "LICENSE.txt"
   ]
 
   spec.bindir = "exe"
-  spec.executables = spec.files.grep(%r{\Aexe/}) { |f| File.basename(f) }
+  spec.executables = ["cashctrl-mcp"]
   spec.require_paths = ["lib"]
 
   spec.add_dependency "bigdecimal"
+  spec.add_dependency "dotenv"
   spec.add_dependency "faraday", "~> 2.0"
   spec.add_dependency "rexml"
+  spec.add_dependency "ruby_llm", "~> 1.0"
 end

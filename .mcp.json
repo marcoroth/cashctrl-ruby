@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "cashctrl": {
+      "command": "bundle",
+      "args": ["exec", "exe/cashctrl-mcp"],
+      "tools": ["*"]
+    }
+  }
+}

@@ -1,0 +1,50 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# CashCtrl MCP Server
+# Run with: cashctrl-mcp
+#
+# Configure via environment variables or .env file:
+#   CASHCTRL_ORG - Your CashCtrl organization subdomain
+#   CASHCTRL_API_KEY - Your CashCtrl API key
+#   CASHCTRL_LANGUAGE - Language for responses (en, de, fr, it) - default: en
+
+require "bundler/setup"
+require "dotenv/load"
+require "cashctrl"
+require "cashctrl/mcp"
+
+org = ENV.fetch("CASHCTRL_ORG", nil)
+api_key = ENV.fetch("CASHCTRL_API_KEY", nil)
+language = ENV.fetch("CASHCTRL_LANGUAGE", "en")
+
+if org.nil? || api_key.nil?
+  warn "Error: CASHCTRL_ORG and CASHCTRL_API_KEY environment variables are required"
+  warn ""
+  warn "Options:"
+  warn ""
+  warn "1. Create a .env file:"
+  warn "   CASHCTRL_ORG=your-org"
+  warn "   CASHCTRL_API_KEY=your-api-key"
+  warn ""
+  warn "2. Set environment variables:"
+  warn "   CASHCTRL_ORG=myorg CASHCTRL_API_KEY=mykey cashctrl-mcp"
+  warn ""
+  warn "3. Add to Claude Code MCP config (~/.claude/settings.json):"
+  warn '   "cashctrl": {'
+  warn '     "command": "cashctrl-mcp",'
+  warn '     "env": {'
+  warn '       "CASHCTRL_ORG": "your-org",'
+  warn '       "CASHCTRL_API_KEY": "your-api-key"'
+  warn "     }"
+  warn "   }"
+  exit 1
+end
+
+Cashctrl.configure do |config|
+  config.org = org
+  config.api_key = api_key
+  config.language = language
+end
+
+Cashctrl::MCP.server.run

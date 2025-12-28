@@ -524,6 +524,70 @@ end
 
 For full API documentation, see the [CashCtrl API Reference](https://app.cashctrl.com/static/help/en/api/index.html).
 
+## MCP Server (Model Context Protocol)
+
+This gem includes an MCP server that exposes CashCtrl operations as tools for AI assistants like Claude.
+
+### Installation
+
+The MCP server is included with the gem. After installing the gem, the `cashctrl-mcp` executable is available.
+
+### Configuration
+
+Set the required environment variables:
+
+```bash
+export CASHCTRL_ORG="your-organization"
+export CASHCTRL_API_KEY="your-api-key"
+export CASHCTRL_LANGUAGE="en"  # optional: en, de, fr, it
+```
+
+### Running the Server
+
+```bash
+cashctrl-mcp
+```
+
+### Claude Code Integration
+
+Add to your Claude Code MCP configuration (`~/.claude/settings.json`):
+
+```json
+{
+  "mcpServers": {
+    "cashctrl": {
+      "command": "cashctrl-mcp",
+      "env": {
+        "CASHCTRL_ORG": "your-org",
+        "CASHCTRL_API_KEY": "your-api-key"
+      }
+    }
+  }
+}
+```
+
+### Available Tools
+
+The MCP server provides 110 tools for CRUD operations on all CashCtrl resources:
+
+| Tool Pattern | Description |
+|--------------|-------------|
+| `{resource}_list` | List all records (with optional limit) |
+| `{resource}_read` | Read a single record by ID |
+| `{resource}_create` | Create a new record (JSON data) |
+| `{resource}_update` | Update an existing record |
+| `{resource}_delete` | Delete record(s) by ID |
+
+**Example tools:**
+- `account_list` - List all accounts
+- `account_read` - Read account by ID
+- `person_create` - Create a new person/contact
+- `order_update` - Update an order
+- `journal_delete` - Delete journal entries
+
+**Supported resources:**
+Account, Account Category, Bank Account, Cost Center, Person, Person Category, Person Title, Order, Order Category, Journal, Currency, Tax, Fiscal Period, Location, Rounding, Sequence Number, Custom Field, Text Template, Inventory Article, Inventory Asset, Inventory Unit, File
+
 ## Development
 
 After checking out the repo, run `bin/setup` to install dependencies. Then, run `rake test` to run the tests. You can also run `bin/console` for an interactive prompt that will allow you to experiment.
