@@ -1,0 +1,76 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class TextTest < Minitest::Spec
+  before do
+    setup_test_client
+  end
+
+  after do
+    Cashctrl.reset!
+  end
+
+  describe "Text" do
+    it "lists text templates" do
+      stub_cashctrl_request(:get, "text/list.json",
+        response_body: {
+          "data" => [
+            { "id" => 1, "name" => "Invoice Footer", "text" => "Thank you for your business" },
+            { "id" => 2, "name" => "Payment Terms", "text" => "Payment due in 30 days" },
+          ],
+          "total" => 2,
+        }
+      )
+
+      texts = Cashctrl::Text.list
+
+      assert_equal 2, texts.count
+      assert_instance_of Cashctrl::Models::Text, texts.first
+      assert_equal "Invoice Footer", texts.first.name
+    end
+
+    it "reads single text template" do
+      stub_cashctrl_request(:get, "text/read.json",
+        response_body: {
+          "data" => { "id" => 1, "name" => "Invoice Footer", "text" => "Thank you for your business" },
+        }
+      )
+
+      text = Cashctrl::Text.read(id: 1)
+
+      assert_instance_of Cashctrl::Models::Text, text
+      assert_equal "Invoice Footer", text.name
+    end
+
+    it "creates text template" do
+      stub_cashctrl_request(:post, "text/create.json",
+        response_body: { "success" => true, "insertId" => 10 }
+      )
+
+      result = Cashctrl::Text.create(name: "New Template", text: "Template content")
+
+      assert result["success"]
+    end
+
+    it "updates text template" do
+      stub_cashctrl_request(:post, "text/update.json",
+        response_body: { "success" => true }
+      )
+
+      result = Cashctrl::Text.update(id: 1, text: "Updated content")
+
+      assert result["success"]
+    end
+
+    it "deletes text templates" do
+      stub_cashctrl_request(:post, "text/delete.json",
+        response_body: { "success" => true }
+      )
+
+      result = Cashctrl::Text.delete(ids: [1, 2])
+
+      assert result["success"]
+    end
+  end
+end

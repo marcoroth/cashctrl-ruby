@@ -1,0 +1,99 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class CustomFieldTest < Minitest::Spec
+  before do
+    setup_test_client
+  end
+
+  after do
+    Cashctrl.reset!
+  end
+
+  describe "CustomField" do
+    it "lists custom fields" do
+      stub_cashctrl_request(:get, "customfield/list.json",
+        response_body: {
+          "data" => [
+            { "id" => 1, "name" => "Project Code", "type" => "TEXT" },
+            { "id" => 2, "name" => "Priority", "type" => "COMBOBOX" },
+          ],
+          "total" => 2,
+        }
+      )
+
+      fields = Cashctrl::CustomField.list
+
+      assert_equal 2, fields.count
+      assert_instance_of Cashctrl::Models::CustomField, fields.first
+      assert_equal "Project Code", fields.first.name
+    end
+
+    it "reads single custom field" do
+      stub_cashctrl_request(:get, "customfield/read.json",
+        response_body: {
+          "data" => { "id" => 1, "name" => "Project Code", "type" => "TEXT" },
+        }
+      )
+
+      field = Cashctrl::CustomField.read(id: 1)
+
+      assert_instance_of Cashctrl::Models::CustomField, field
+      assert_equal "Project Code", field.name
+    end
+
+    it "gets available types" do
+      stub_cashctrl_request(:get, "customfield/types.json",
+        response_body: {
+          "data" => ["TEXT", "NUMBER", "DATE", "COMBOBOX", "CHECKBOX"],
+        }
+      )
+
+      types = Cashctrl::CustomField.types
+
+      assert_includes types["data"], "TEXT"
+      assert_includes types["data"], "COMBOBOX"
+    end
+
+    it "creates custom field" do
+      stub_cashctrl_request(:post, "customfield/create.json",
+        response_body: { "success" => true, "insertId" => 10 }
+      )
+
+      result = Cashctrl::CustomField.create(name: "New Field", type: "TEXT")
+
+      assert result["success"]
+    end
+
+    it "updates custom field" do
+      stub_cashctrl_request(:post, "customfield/update.json",
+        response_body: { "success" => true }
+      )
+
+      result = Cashctrl::CustomField.update(id: 1, name: "Updated Field")
+
+      assert result["success"]
+    end
+
+    it "reorders custom fields" do
+      stub_cashctrl_request(:post, "customfield/reorder.json",
+        response_body: { "success" => true }
+      )
+
+      result = Cashctrl::CustomField.reorder(ids: [3, 1, 2])
+
+      assert result["success"]
+    end
+
+    it "deletes custom fields" do
+      stub_cashctrl_request(:post, "customfield/delete.json",
+        response_body: { "success" => true }
+      )
+
+      result = Cashctrl::CustomField.delete(ids: [1])
+
+      assert result["success"]
+    end
+  end
+end

@@ -1,0 +1,601 @@
+account:
+  attributes:
+    category_id: { type: integer }
+    category_display: { type: string, readonly: true }
+    account_class: { type: string }
+    tax_id: { type: integer }
+    tax_name: { type: string, readonly: true }
+    currency_id: { type: integer }
+    currency_code: { type: string }
+    number: { type: string }
+    name: { type: string }
+    custom: { type: string }
+    notes: { type: string }
+    attachment_count: { type: integer, readonly: true }
+    allocation_count: { type: integer, readonly: true }
+    cost_center_ids: { type: string }
+    cost_center_numbers: { type: string, readonly: true }
+    opening_amount: { type: decimal }
+    end_amount: { type: decimal, readonly: true }
+    target_min: { type: decimal }
+    target_max: { type: decimal }
+    target_display: { type: string, readonly: true }
+    default_currency_opening_amount: { type: decimal, readonly: true }
+    default_currency_end_amount: { type: decimal, readonly: true }
+    is_inactive: { type: boolean }
+    is_in_salary_type: { type: boolean, readonly: true }
+    is_bank_account: { type: boolean, readonly: true }
+
+person:
+  attributes:
+    category_id: { type: integer }
+    category_name: { type: string, readonly: true }
+    category_display: { type: string, readonly: true }
+    thumbnail_file_id: { type: integer }
+    certificate_template_id: { type: integer }
+    certificate_values: { type: string }
+    title: { type: string, readonly: true }
+    title_id: { type: integer }
+    title_sentence: { type: string, readonly: true }
+    gender: { type: string }
+    gender_name: { type: string, readonly: true }
+    nr: { type: string }
+    name: { type: string, readonly: true }
+    first_name: { type: string }
+    last_name: { type: string }
+    company: { type: string }
+    position: { type: string }
+    industry: { type: string }
+    department: { type: string }
+    language: { type: string }
+    language_name: { type: string, readonly: true }
+    iban: { type: string }
+    bic: { type: string }
+    vat_uid: { type: string }
+    date_birth: { type: date }
+    discount_percentage: { type: decimal }
+    discount_inherited: { type: decimal, readonly: true }
+    discount_effective: { type: decimal, readonly: true }
+    notes: { type: string }
+    email_work: { type: string }
+    email_private: { type: string }
+    phone_work: { type: string }
+    phone_private: { type: string }
+    mobile_work: { type: string }
+    mobile_private: { type: string }
+    url: { type: string }
+    address: { type: string }
+    zip: { type: string }
+    city: { type: string }
+    canton: { type: string }
+    country: { type: string }
+    country_name: { type: string, readonly: true }
+    superior_id: { type: integer }
+    superior_name: { type: string, readonly: true }
+    color: { type: string }
+    alt_name: { type: string }
+    user_id: { type: integer }
+    location_id: { type: integer }
+    location_name: { type: string, readonly: true }
+    ssn: { type: string }
+    insurance_nr: { type: string }
+    insurance_member_nr: { type: string }
+    custom: { type: string }
+    attachment_count: { type: integer, readonly: true }
+    children_count: { type: integer, readonly: true }
+    is_customer: { type: boolean }
+    is_vendor: { type: boolean }
+    is_employee: { type: boolean }
+    is_insurance: { type: boolean }
+    is_family: { type: boolean }
+    is_auto_fill_responsible_person: { type: boolean }
+    is_inactive: { type: boolean }
+
+currency:
+  attributes:
+    code: { type: string }
+    description: { type: string }
+    rate: { type: decimal }
+    value: { type: string, readonly: true }
+    index: { type: string, readonly: true }
+    text: { type: string, readonly: true }
+    is_default: { type: boolean }
+    is_auto: { type: boolean }
+
+tax:
+  attributes:
+    name: { type: string }
+    percentage: { type: decimal }
+    document_name: { type: string }
+    calc_type: { type: string }
+    account_id: { type: integer }
+    account_name: { type: string, readonly: true }
+    is_inactive: { type: boolean }
+
+journal:
+  attributes:
+    debit_id: { type: integer }
+    debit_name: { type: string, readonly: true }
+    credit_id: { type: integer }
+    credit_name: { type: string, readonly: true }
+    associate_id: { type: integer }
+    associate_name: { type: string, readonly: true }
+    tax_id: { type: integer }
+    tax_name: { type: string, readonly: true }
+    order_id: { type: integer, readonly: true }
+    order_book_entry_id: { type: integer, readonly: true }
+    salary_book_entry_id: { type: integer, readonly: true }
+    statement_id: { type: integer, readonly: true }
+    inventory_id: { type: integer, readonly: true }
+    import_entry_id: { type: integer, readonly: true }
+    type: { type: string, readonly: true }
+    date_added: { type: date }
+    title: { type: string }
+    custom: { type: string }
+    notes: { type: string }
+    reference: { type: string }
+    amount: { type: decimal }
+    currency_id: { type: integer }
+    currency_rate: { type: decimal }
+    currency_code: { type: string, readonly: true }
+    account_id: { type: integer }
+    account_currency_id: { type: integer, readonly: true }
+    account_class: { type: string, readonly: true }
+    balance: { type: decimal, readonly: true }
+    name_singular: { type: string, readonly: true }
+    order_type: { type: string, readonly: true }
+    items_count: { type: integer, readonly: true }
+    recurrence: { type: string }
+    start_date: { type: date }
+    end_date: { type: date }
+    days_before: { type: integer }
+    notify_type: { type: string }
+    notify_person_id: { type: integer }
+    notify_user_id: { type: integer }
+    notify_email: { type: string }
+    attachment_count: { type: integer, readonly: true }
+    allocation_count: { type: integer, readonly: true }
+    cost_center_ids: { type: string }
+    cost_center_numbers: { type: string, readonly: true }
+    imported: { type: datetime, readonly: true }
+    imported_by: { type: string, readonly: true }
+    is_recurring: { type: boolean, readonly: true }
+
+order:
+  attributes:
+    category_id: { type: integer }
+    category_name: { type: string, readonly: true }
+    category_display: { type: string, readonly: true }
+    associate_id: { type: integer }
+    associate_name: { type: string, readonly: true }
+    responsible_person_id: { type: integer }
+    responsible_person_name: { type: string, readonly: true }
+    type: { type: string }
+    nr: { type: string }
+    status: { type: string }
+    status_name: { type: string, readonly: true }
+    date: { type: date }
+    due_date: { type: date }
+    currency_id: { type: integer }
+    currency_code: { type: string, readonly: true }
+    currency_rate: { type: decimal }
+    discount_percentage: { type: decimal }
+    rounding_id: { type: integer }
+    description: { type: string }
+    header: { type: string }
+    footer: { type: string }
+    items: { type: json }
+    custom: { type: string }
+    notes: { type: string }
+    total: { type: decimal, readonly: true }
+    total_default_currency: { type: decimal, readonly: true }
+    attachment_count: { type: integer, readonly: true }
+    recurrence: { type: string }
+    start_date: { type: date }
+    end_date: { type: date }
+    days_before: { type: integer }
+    notify_type: { type: string }
+    notify_person_id: { type: integer }
+    notify_user_id: { type: integer }
+    notify_email: { type: string }
+    is_recurring: { type: boolean, readonly: true }
+
+fiscal_period:
+  attributes:
+    name: { type: string }
+    start: { type: date }
+    end: { type: date }
+    is_current: { type: boolean, readonly: true }
+    is_closed: { type: boolean, readonly: true }
+    is_custom: { type: boolean }
+
+location:
+  attributes:
+    name: { type: string }
+    address: { type: string }
+    zip: { type: string }
+    city: { type: string }
+    country: { type: string }
+    country_name: { type: string, readonly: true }
+    logo_file_id: { type: integer }
+    bic: { type: string }
+    iban: { type: string }
+    qr_iban: { type: string }
+    vat_uid: { type: string }
+    is_default: { type: boolean }
+
+rounding:
+  attributes:
+    name: { type: string }
+    account_id: { type: integer }
+    account_name: { type: string, readonly: true }
+    mode: { type: string }
+    value: { type: decimal }
+
+sequence_number:
+  attributes:
+    name: { type: string }
+    pattern: { type: string }
+    counter: { type: integer }
+
+custom_field:
+  attributes:
+    type: { type: string }
+    group_id: { type: integer }
+    group_name: { type: string, readonly: true }
+    name: { type: string }
+    description: { type: string }
+    data_type: { type: string }
+    values: { type: string }
+    is_multi: { type: boolean }
+
+file:
+  attributes:
+    category_id: { type: integer }
+    category_name: { type: string, readonly: true }
+    name: { type: string }
+    mime_type: { type: string }
+    size: { type: integer, readonly: true }
+    width: { type: integer, readonly: true }
+    height: { type: integer, readonly: true }
+    notes: { type: string }
+    is_archived: { type: boolean, readonly: true }
+
+article:
+  attributes:
+    category_id: { type: integer }
+    category_name: { type: string, readonly: true }
+    nr: { type: string }
+    name: { type: string }
+    description: { type: string }
+    unit_id: { type: integer }
+    unit_name: { type: string, readonly: true }
+    unit_price: { type: decimal }
+    sales_account_id: { type: integer }
+    sales_account_name: { type: string, readonly: true }
+    purchase_account_id: { type: integer }
+    purchase_account_name: { type: string, readonly: true }
+    sales_tax_id: { type: integer }
+    sales_tax_name: { type: string, readonly: true }
+    purchase_tax_id: { type: integer }
+    purchase_tax_name: { type: string, readonly: true }
+    currency_id: { type: integer }
+    currency_code: { type: string, readonly: true }
+    last_purchase_price: { type: decimal, readonly: true }
+    last_sales_price: { type: decimal, readonly: true }
+    bin_location: { type: string }
+    stock: { type: decimal }
+    min_stock: { type: decimal }
+    custom: { type: string }
+    notes: { type: string }
+    attachment_count: { type: integer, readonly: true }
+    is_stock_article: { type: boolean }
+    is_purchase_price_gross: { type: boolean }
+    is_sales_price_gross: { type: boolean }
+    is_inactive: { type: boolean }
+
+asset:
+  attributes:
+    category_id: { type: integer }
+    category_name: { type: string, readonly: true }
+    nr: { type: string }
+    name: { type: string }
+    date_acquired: { type: date }
+    value_acquisition: { type: decimal }
+    value_current: { type: decimal, readonly: true }
+    value_depreciation: { type: decimal, readonly: true }
+    value_salvage: { type: decimal }
+    depreciation_type: { type: string }
+    depreciation_rate: { type: decimal }
+    useful_life: { type: integer }
+    account_asset_id: { type: integer }
+    account_asset_name: { type: string, readonly: true }
+    account_depreciation_id: { type: integer }
+    account_depreciation_name: { type: string, readonly: true }
+    account_expense_id: { type: integer }
+    account_expense_name: { type: string, readonly: true }
+    custom: { type: string }
+    notes: { type: string }
+    attachment_count: { type: integer, readonly: true }
+    is_inactive: { type: boolean }
+
+unit:
+  attributes:
+    name: { type: string }
+
+category:
+  attributes:
+    parent_id: { type: integer }
+    name: { type: string }
+    sequence: { type: integer }
+
+text:
+  attributes:
+    type: { type: string }
+    name: { type: string }
+    value: { type: string }
+
+report:
+  attributes:
+    name: { type: string }
+    type: { type: string }
+    data: { type: json }
+    columns: { type: json }
+    has_children: { type: boolean, readonly: true }
+
+setting:
+  attributes:
+    fiscal_period_id: { type: integer }
+    fiscal_period_name: { type: string, readonly: true }
+    default_currency_id: { type: integer }
+    default_currency_code: { type: string, readonly: true }
+    default_location_id: { type: integer }
+    default_location_name: { type: string, readonly: true }
+    default_debit_id: { type: integer }
+    default_debit_name: { type: string, readonly: true }
+    default_credit_id: { type: integer }
+    default_credit_name: { type: string, readonly: true }
+    default_opening_id: { type: integer }
+    default_opening_name: { type: string, readonly: true }
+    default_tax_id: { type: integer }
+    default_tax_name: { type: string, readonly: true }
+    default_order_category_id: { type: integer }
+    default_person_category_customer_id: { type: integer }
+    default_person_category_vendor_id: { type: integer }
+    logo_file_id: { type: integer }
+    csv_delimiter: { type: string }
+    journal_import_duplicate_check: { type: string }
+    journal_import_force_duplicate_detection: { type: boolean }
+    tax_accounting_method: { type: string }
+    tax_type: { type: string }
+
+history:
+  attributes:
+    type: { type: string }
+    action: { type: string }
+    entity_id: { type: integer }
+    entity_name: { type: string }
+    user_id: { type: integer }
+    user_name: { type: string }
+    date: { type: datetime }
+    description: { type: string }
+    changes: { type: json }
+
+bank:
+  attributes:
+    account_id: { type: integer }
+    account_name: { type: string, readonly: true }
+    name: { type: string }
+    iban: { type: string }
+    bic: { type: string }
+    qr_iban: { type: string }
+
+cost_center:
+  attributes:
+    category_id: { type: integer }
+    category_name: { type: string, readonly: true }
+    number: { type: string }
+    name: { type: string }
+    notes: { type: string }
+
+title:
+  attributes:
+    name: { type: string }
+    sentence: { type: string }
+    gender: { type: string }
+
+custom_field_group:
+  attributes:
+    type: { type: string }
+    name: { type: string }
+
+order_book_entry:
+  attributes:
+    order_id: { type: integer }
+    account_id: { type: integer }
+    account_name: { type: string, readonly: true }
+    tax_id: { type: integer }
+    tax_name: { type: string, readonly: true }
+    description: { type: string }
+    amount: { type: decimal }
+
+order_document:
+  attributes:
+    order_id: { type: integer }
+    layout_id: { type: integer }
+    name: { type: string }
+    file_id: { type: integer, readonly: true }
+    mime_type: { type: string, readonly: true }
+
+order_layout:
+  attributes:
+    type: { type: string }
+    name: { type: string }
+    page_size: { type: string }
+    margin_top: { type: decimal }
+    margin_bottom: { type: decimal }
+    margin_left: { type: decimal }
+    margin_right: { type: decimal }
+    is_default: { type: boolean }
+
+order_payment:
+  attributes:
+    order_id: { type: integer }
+    account_id: { type: integer }
+    account_name: { type: string, readonly: true }
+    date: { type: date }
+    amount: { type: decimal }
+    notes: { type: string }
+
+journal_import:
+  attributes:
+    account_id: { type: integer }
+    account_name: { type: string, readonly: true }
+    name: { type: string }
+    date_start: { type: date }
+    date_end: { type: date }
+    total_entries: { type: integer, readonly: true }
+    mapped_entries: { type: integer, readonly: true }
+    booked_entries: { type: integer, readonly: true }
+
+journal_import_entry:
+  attributes:
+    import_id: { type: integer }
+    date: { type: date }
+    amount: { type: decimal }
+    description: { type: string }
+    reference: { type: string }
+    balance: { type: decimal }
+    debit_id: { type: integer }
+    credit_id: { type: integer }
+    is_booked: { type: boolean, readonly: true }
+    is_duplicate: { type: boolean, readonly: true }
+
+fiscal_period_task:
+  attributes:
+    fiscal_period_id: { type: integer }
+    name: { type: string }
+    description: { type: string }
+    is_done: { type: boolean }
+
+report_collection:
+  attributes:
+    name: { type: string }
+    fiscal_period_id: { type: integer }
+    elements: { type: json }
+
+report_element:
+  attributes:
+    collection_id: { type: integer }
+    report_id: { type: integer }
+    name: { type: string }
+    type: { type: string }
+    params: { type: json }
+    sequence: { type: integer }
+
+salary_book_entry:
+  attributes:
+    salary_id: { type: integer }
+    statement_id: { type: integer }
+    account_id: { type: integer }
+    account_name: { type: string, readonly: true }
+    description: { type: string }
+    amount: { type: decimal }
+
+salary_certificate:
+  attributes:
+    person_id: { type: integer }
+    person_name: { type: string, readonly: true }
+    template_id: { type: integer }
+    year: { type: integer }
+    values: { type: json }
+
+salary_document:
+  attributes:
+    salary_id: { type: integer }
+    statement_id: { type: integer }
+    layout_id: { type: integer }
+    name: { type: string }
+    file_id: { type: integer, readonly: true }
+
+salary_field:
+  attributes:
+    type_id: { type: integer }
+    name: { type: string }
+    description: { type: string }
+    calc_formula: { type: string }
+    sequence: { type: integer }
+    is_visible: { type: boolean }
+
+salary_layout:
+  attributes:
+    type: { type: string }
+    name: { type: string }
+    is_default: { type: boolean }
+
+salary_payment:
+  attributes:
+    statement_id: { type: integer }
+    account_id: { type: integer }
+    account_name: { type: string, readonly: true }
+    date: { type: date }
+    amount: { type: decimal }
+    notes: { type: string }
+
+salary_setting:
+  attributes:
+    name: { type: string }
+    value: { type: string }
+
+salary_statement:
+  attributes:
+    person_id: { type: integer }
+    person_name: { type: string, readonly: true }
+    period_start: { type: date }
+    period_end: { type: date }
+    status: { type: string }
+    total_gross: { type: decimal, readonly: true }
+    total_net: { type: decimal, readonly: true }
+
+salary_status:
+  attributes:
+    name: { type: string }
+    sequence: { type: integer }
+
+salary_sum:
+  attributes:
+    type_id: { type: integer }
+    name: { type: string }
+    description: { type: string }
+    sequence: { type: integer }
+
+salary_template:
+  attributes:
+    name: { type: string }
+    description: { type: string }
+
+salary_type:
+  attributes:
+    name: { type: string }
+    description: { type: string }
+    account_id: { type: integer }
+    account_name: { type: string, readonly: true }
+
+insurance_type:
+  attributes:
+    name: { type: string }
+    code: { type: string }
+    description: { type: string }
+
+certificate_document:
+  attributes:
+    certificate_id: { type: integer }
+    layout_id: { type: integer }
+    name: { type: string }
+    file_id: { type: integer, readonly: true }
+
+certificate_template:
+  attributes:
+    name: { type: string }
+    year: { type: integer }
+    fields: { type: json }
