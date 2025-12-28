@@ -7,6 +7,10 @@ module Cashctrl
       model_class Models::FiscalPeriod
 
       class << self
+        def current
+          list.find(&:is_current)
+        end
+
         def result(id:)
           client.get("#{api_path}/result", id: id)
         end
@@ -48,6 +52,10 @@ module Cashctrl
           months_param = Array(months).join(",")
           client.post("#{api_path}/reopen_months.json", id: id, months: months_param)
         end
+      end
+
+      def current
+        list.find(&:is_current)
       end
 
       def result(id:)

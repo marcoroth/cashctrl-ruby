@@ -281,10 +281,18 @@ Cashctrl::Tax.create(name: "VAT 8.1%", percentage: 8.1)
 
 ```ruby
 Cashctrl::FiscalPeriod.list
+Cashctrl::FiscalPeriod.current
 Cashctrl::FiscalPeriod.result(id: 1)
 Cashctrl::FiscalPeriod.switch(id: 2)
 Cashctrl::FiscalPeriod.complete(id: 1)
 Cashctrl::FiscalPeriod.book_depreciations(id: 1)
+```
+
+**Get journals for the current fiscal period**
+
+```ruby
+period = Cashctrl::FiscalPeriod.current
+journals = Cashctrl::Journal.list(fiscalPeriodId: period.id)
 ```
 
 #### Reports

@@ -29,6 +29,25 @@ class FiscalPeriodTest < Minitest::Spec
       assert_instance_of Cashctrl::Models::FiscalPeriod, periods.first
     end
 
+    it "returns the current fiscal period" do
+      stub_cashctrl_request(:get, "fiscalperiod/list.json",
+        response_body: {
+          "data" => [
+            { "id" => 1, "name" => "2024", "start" => "2024-01-01", "end" => "2024-12-31", "isCurrent" => false },
+            { "id" => 2, "name" => "2025", "start" => "2025-01-01", "end" => "2025-12-31", "isCurrent" => true },
+          ],
+          "total" => 2,
+        }
+      )
+
+      current = Cashctrl::FiscalPeriod.current
+
+      assert_instance_of Cashctrl::Models::FiscalPeriod, current
+      assert_equal 2, current.id
+      assert_equal "2025", current.name
+      assert current.is_current
+    end
+
     it "gets fiscal period result" do
       stub_cashctrl_request(:get, "fiscalperiod/result",
         response_body: {
