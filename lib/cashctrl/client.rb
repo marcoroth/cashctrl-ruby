@@ -18,22 +18,29 @@ module Cashctrl
       @connection ||= build_connection
     end
 
+    MAX_REDIRECTS = 5
+
     def get(path, params = {})
-      params = params.merge(lang: config.language) if config.language
-      response = connection.get(path, params)
+      response = connection.get(path, prepare_params(params))
       handle_response(response)
     end
 
     def post(path, params = {})
-      params = params.merge(lang: config.language) if config.language
-      response = connection.post(path, params)
+      response = connection.post(path, prepare_params(params))
       handle_response(response)
     end
 
     def get_raw(path, params = {})
-      params = params.merge(lang: config.language) if config.language
-      response = raw_connection.get(path, params)
+      response = raw_connection.get(path, prepare_params(params))
+      response = follow_redirects(response)
       handle_raw_response(response)
+    end
+
+    def put_raw(url, body, content_type: "application/octet-stream")
+      response = Faraday.put(url, body, "Content-Type" => content_type)
+      return response if response.success?
+
+      raise Error.new("Upload failed: #{response.status}", response: response)
     end
 
     def accounts
@@ -142,6 +149,29 @@ module Cashctrl
 
     private
 
+    def prepare_params(params)
+      params = params.transform_values { |value| encode_param(value) }
+      params = params.merge(lang: config.language) if config.language
+      params
+    end
+
+    def encode_param(value)
+      case value
+      when Array, Hash then value.to_json
+      else value
+      end
+    end
+
+    def follow_redirects(response)
+      MAX_REDIRECTS.times do
+        break unless [301, 302, 303, 307, 308].include?(response.status) && response.headers["location"]
+
+        response = Faraday.get(response.headers["location"])
+      end
+
+      response
+    end
+
     def build_connection
       config.validate!
 
@@ -171,6 +201,8 @@ module Cashctrl
         handle_success_response(response)
       when 401
         raise AuthenticationError.new("Invalid API key", response: response)
+      when 403
+        raise PermissionError.new("API key lacks permission for this request", response: response)
       when 404
         raise NotFoundError.new("Resource not found", response: response)
       when 429
@@ -202,6 +234,8 @@ module Cashctrl
         response.body
       when 401
         raise AuthenticationError.new("Invalid API key", response: response)
+      when 403
+        raise PermissionError.new("API key lacks permission for this request", response: response)
       when 404
         raise NotFoundError.new("Resource not found", response: response)
       when 429
