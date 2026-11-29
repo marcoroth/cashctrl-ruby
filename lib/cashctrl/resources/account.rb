@@ -8,7 +8,7 @@ module Cashctrl
 
       class << self
         def find_by_number(number)
-          list.find { |account| account.number == number }
+          new(client).find_by_number(number)
         end
 
         def balance(id:, date: nil)
@@ -30,7 +30,7 @@ module Cashctrl
       end
 
       def find_by_number(number)
-        list.find { |account| account.number == number }
+        all.find { |account| account.number.to_s == number.to_s }
       end
 
       def balance(id:, date: nil)

@@ -105,7 +105,7 @@ client.orders.list
 All resources support these shortcuts and aliases:
 
 ```ruby
-Cashctrl::Account.all            # alias for .list
+Cashctrl::Account.all            # every page of .list
 Cashctrl::Account.find(1)        # alias for .read(id: 1)
 
 Cashctrl::Account.first          # alias for .list.first
