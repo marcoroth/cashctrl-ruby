@@ -94,4 +94,46 @@ class JournalTest < Minitest::Spec
       end
     end
   end
+
+  describe "Journal.add_attachments" do
+    it "keeps existing attachments and adds new ones" do
+      stub_cashctrl_request(:get, "journal/read.json",
+        response_body: {
+          "success" => true,
+          "data" => {
+            "id" => 4,
+            "attachments" => [{ "id" => 1, "fileId" => 1, "journalId" => 4, "name" => "a.pdf" }],
+          },
+        }
+      )
+      stub = stub_request(:post, "https://testorg.cashctrl.com/api/v1/journal/update_attachments.json")
+             .with(body: hash_including("id" => "4", "fileIds" => "1,2"))
+             .to_return(
+               status: 200,
+               body: { "success" => true }.to_json,
+               headers: { "Content-Type" => "application/json" }
+             )
+
+      CashCtrl::Journal.add_attachments(id: 4, file_ids: [2, 1])
+
+      assert_requested stub
+    end
+
+    it "works when the entry has no attachments yet" do
+      stub_cashctrl_request(:get, "journal/read.json",
+        response_body: { "success" => true, "data" => { "id" => 5, "attachments" => [] } }
+      )
+      stub = stub_request(:post, "https://testorg.cashctrl.com/api/v1/journal/update_attachments.json")
+             .with(body: hash_including("id" => "5", "fileIds" => "3"))
+             .to_return(
+               status: 200,
+               body: { "success" => true }.to_json,
+               headers: { "Content-Type" => "application/json" }
+             )
+
+      CashCtrl::Journal.add_attachments(id: 5, file_ids: 3)
+
+      assert_requested stub
+    end
+  end
 end

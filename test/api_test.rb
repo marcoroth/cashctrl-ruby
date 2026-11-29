@@ -204,6 +204,25 @@ class ApiTest < Minitest::Spec
       assert_includes error.message, "Validation failed"
     end
 
+    it "names the fields in ValidationError when there is no message" do
+      stub_cashctrl_request(:post, "journal/create.json",
+        response_body: {
+          "success" => false,
+          "errors" => [
+            { "field" => "dateAdded", "message" => "This field cannot be empty." },
+            { "field" => "amount", "message" => "This field cannot be empty." },
+          ],
+        }
+      )
+
+      error = assert_raises(CashCtrl::ValidationError) do
+        CashCtrl::Journal.create(title: "Incomplete")
+      end
+
+      assert_equal "dateAdded: This field cannot be empty., amount: This field cannot be empty.", error.message
+      assert_equal 2, error.errors.size
+    end
+
     it "raises ServerError on 5xx" do
       stub_request(:get, %r{https://testorg\.cashctrl\.com/api/v1/account/list\.json}).to_return(
         status: 500, body: "{}", headers: { "Content-Type" => "application/json" }

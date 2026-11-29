@@ -350,7 +350,11 @@ file_id = client.files.upload(io, name: "receipt.jpg", category_id: 3)
 client.journal_entries.update_attachments(id: 123, file_ids: [file_id])
 ```
 
-`upload` runs CashCtrl's three upload steps (prepare, PUT to the write URL, persist) and returns the new file ID. `update_attachments` replaces all attachments of the entry, so include any existing file IDs you want to keep.
+`upload` runs CashCtrl's three upload steps (prepare, PUT to the write URL, persist) and returns the new file ID. `update_attachments` replaces all attachments of the entry. Use `add_attachments` to keep the existing ones:
+
+```ruby
+CashCtrl::Journal.add_attachments(id: 123, file_ids: [file_id])
+```
 
 ### Typed Models & Collections
 

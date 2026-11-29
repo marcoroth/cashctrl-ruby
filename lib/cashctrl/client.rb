@@ -221,7 +221,7 @@ module CashCtrl
 
       if body["success"] == false
         errors = body["errors"] || []
-        message = body["message"] || errors.map { |e| e["message"] }.join(", ")
+        message = body["message"] || errors.map { |e| [e["field"], e["message"]].compact.join(": ") }.join(", ")
         raise ValidationError.new(message, errors: errors, response: response)
       end
 
