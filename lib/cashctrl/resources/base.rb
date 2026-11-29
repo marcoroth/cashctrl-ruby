@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Cashctrl
+module CashCtrl
   module Resources
     class Base
       PAGE_SIZE = 100
@@ -23,7 +23,7 @@ module Cashctrl
         end
 
         def client
-          Cashctrl.client
+          CashCtrl.client
         end
 
         def list(**params)

@@ -13,7 +13,7 @@ class CollectionTest < Minitest::Spec
         "total" => 2,
       }
 
-      collection = Cashctrl::Collection.from_response(response)
+      collection = CashCtrl::Collection.from_response(response)
 
       assert_equal 2, collection.count
       assert_equal 2, collection.total
@@ -28,9 +28,9 @@ class CollectionTest < Minitest::Spec
         "total" => 2,
       }
 
-      collection = Cashctrl::Collection.from_response(response, resource_class: Cashctrl::Models::Account)
+      collection = CashCtrl::Collection.from_response(response, resource_class: CashCtrl::Models::Account)
 
-      assert_instance_of Cashctrl::Models::Account, collection.first
+      assert_instance_of CashCtrl::Models::Account, collection.first
       assert_equal 1, collection.first.id
       assert_equal "1000", collection.first.number
     end
@@ -45,7 +45,7 @@ class CollectionTest < Minitest::Spec
         "total" => 3,
       }
 
-      collection = Cashctrl::Collection.from_response(response)
+      collection = CashCtrl::Collection.from_response(response)
 
       assert_equal [1, 2, 3], collection.map(&:id)
       assert_equal 3, collection.count
@@ -62,7 +62,7 @@ class CollectionTest < Minitest::Spec
         "total" => 3,
       }
 
-      collection = Cashctrl::Collection.from_response(response)
+      collection = CashCtrl::Collection.from_response(response)
 
       assert_equal 1, collection.first.id
       assert_equal 3, collection.last.id
@@ -74,7 +74,7 @@ class CollectionTest < Minitest::Spec
         "total" => 0,
       }
 
-      collection = Cashctrl::Collection.from_response(response)
+      collection = CashCtrl::Collection.from_response(response)
 
       assert_equal 0, collection.count
       assert_equal 0, collection.total
@@ -86,7 +86,7 @@ class CollectionTest < Minitest::Spec
         { "id" => 1, "name" => "First" },
       ]
 
-      collection = Cashctrl::Collection.from_response(response)
+      collection = CashCtrl::Collection.from_response(response)
 
       assert_equal 1, collection.count
     end

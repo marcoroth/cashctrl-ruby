@@ -8,7 +8,7 @@ class TextTest < Minitest::Spec
   end
 
   after do
-    Cashctrl.reset!
+    CashCtrl.reset!
   end
 
   describe "Text" do
@@ -23,10 +23,10 @@ class TextTest < Minitest::Spec
         }
       )
 
-      texts = Cashctrl::Text.list
+      texts = CashCtrl::Text.list
 
       assert_equal 2, texts.count
-      assert_instance_of Cashctrl::Models::Text, texts.first
+      assert_instance_of CashCtrl::Models::Text, texts.first
       assert_equal "Invoice Footer", texts.first.name
     end
 
@@ -37,9 +37,9 @@ class TextTest < Minitest::Spec
         }
       )
 
-      text = Cashctrl::Text.read(id: 1)
+      text = CashCtrl::Text.read(id: 1)
 
-      assert_instance_of Cashctrl::Models::Text, text
+      assert_instance_of CashCtrl::Models::Text, text
       assert_equal "Invoice Footer", text.name
     end
 
@@ -48,7 +48,7 @@ class TextTest < Minitest::Spec
         response_body: { "success" => true, "insertId" => 10 }
       )
 
-      result = Cashctrl::Text.create(name: "New Template", text: "Template content")
+      result = CashCtrl::Text.create(name: "New Template", text: "Template content")
 
       assert result["success"]
     end
@@ -58,7 +58,7 @@ class TextTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Text.update(id: 1, text: "Updated content")
+      result = CashCtrl::Text.update(id: 1, text: "Updated content")
 
       assert result["success"]
     end
@@ -68,7 +68,7 @@ class TextTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Text.delete(ids: [1, 2])
+      result = CashCtrl::Text.delete(ids: [1, 2])
 
       assert result["success"]
     end

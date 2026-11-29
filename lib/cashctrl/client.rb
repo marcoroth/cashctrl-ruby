@@ -3,7 +3,7 @@
 require "faraday"
 require "json"
 
-module Cashctrl
+module CashCtrl
   class Client
     attr_reader :config
 
@@ -68,11 +68,11 @@ module Cashctrl
     end
 
     def files
-      Resources::CashctrlFile.new(self)
+      Resources::CashCtrlFile.new(self)
     end
 
     def file_categories
-      Resources::CashctrlFile::Category.new(self)
+      Resources::CashCtrlFile::Category.new(self)
     end
 
     def fiscal_periods

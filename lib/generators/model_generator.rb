@@ -4,7 +4,7 @@ require "yaml"
 require "erb"
 require "fileutils"
 
-module Cashctrl
+module CashCtrl
   module Generators
     class ModelGenerator
       def initialize(schema_path:, output_dir:)
@@ -32,7 +32,7 @@ module Cashctrl
         lines << ""
         lines << "# This file is auto-generated from schema.yml. Do not edit manually."
         lines << ""
-        lines << "module Cashctrl"
+        lines << "module CashCtrl"
         lines << "  module Models"
         lines << "    class #{class_name} < Resource"
 
@@ -84,7 +84,7 @@ if __FILE__ == $PROGRAM_NAME
   schema_path = File.expand_path("../cashctrl/schema.yml", __dir__)
   output_dir = File.expand_path("../cashctrl/models", __dir__)
 
-  generator = Cashctrl::Generators::ModelGenerator.new(
+  generator = CashCtrl::Generators::ModelGenerator.new(
     schema_path: schema_path,
     output_dir: output_dir
   )

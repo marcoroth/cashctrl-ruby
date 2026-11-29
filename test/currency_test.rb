@@ -8,7 +8,7 @@ class CurrencyTest < Minitest::Spec
   end
 
   after do
-    Cashctrl.reset!
+    CashCtrl.reset!
   end
 
   describe "Currency" do
@@ -23,7 +23,7 @@ class CurrencyTest < Minitest::Spec
         }
       )
 
-      currencies = Cashctrl::Currency.list
+      currencies = CashCtrl::Currency.list
 
       assert_equal 2, currencies.count
       assert_equal "CHF", currencies.first.code
@@ -34,7 +34,7 @@ class CurrencyTest < Minitest::Spec
         status: 200, body: "0.92", headers: {}
       )
 
-      rate = Cashctrl::Currency.exchange_rate(from: "CHF", to: "EUR")
+      rate = CashCtrl::Currency.exchange_rate(from: "CHF", to: "EUR")
 
       assert_instance_of BigDecimal, rate
       assert_equal BigDecimal("0.92"), rate
@@ -45,7 +45,7 @@ class CurrencyTest < Minitest::Spec
         status: 200, body: "0.91", headers: {}
       )
 
-      rate = Cashctrl::Currency.exchange_rate(from: "CHF", to: "EUR", date: "2024-01-15")
+      rate = CashCtrl::Currency.exchange_rate(from: "CHF", to: "EUR", date: "2024-01-15")
 
       assert_instance_of BigDecimal, rate
     end

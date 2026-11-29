@@ -8,7 +8,7 @@ class OrderTest < Minitest::Spec
   end
 
   after do
-    Cashctrl.reset!
+    CashCtrl.reset!
   end
 
   describe "Order" do
@@ -23,10 +23,10 @@ class OrderTest < Minitest::Spec
         }
       )
 
-      orders = Cashctrl::Order.list
+      orders = CashCtrl::Order.list
 
       assert_equal 2, orders.count
-      assert_instance_of Cashctrl::Models::Order, orders.first
+      assert_instance_of CashCtrl::Models::Order, orders.first
     end
 
     it "creates order" do
@@ -34,7 +34,7 @@ class OrderTest < Minitest::Spec
         response_body: { "success" => true, "insertId" => 456 }
       )
 
-      result = Cashctrl::Order.create(
+      result = CashCtrl::Order.create(
         associateId: 1,
         categoryId: 1,
         items: [{ accountId: 100, name: "Service", unitPrice: 100 }].to_json
@@ -49,7 +49,7 @@ class OrderTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Order.update_status(id: 1, status: "S")
+      result = CashCtrl::Order.update_status(id: 1, status: "S")
 
       assert result["success"]
     end
@@ -59,7 +59,7 @@ class OrderTest < Minitest::Spec
         response_body: { "success" => true, "insertId" => 789 }
       )
 
-      result = Cashctrl::Order.continue(id: 1)
+      result = CashCtrl::Order.continue(id: 1)
 
       assert result["success"]
     end
@@ -71,7 +71,7 @@ class OrderTest < Minitest::Spec
         }
       )
 
-      dossier = Cashctrl::Order.dossier(id: 1)
+      dossier = CashCtrl::Order.dossier(id: 1)
 
       assert_equal 1, dossier["data"].count
     end
@@ -81,7 +81,7 @@ class OrderTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Order.dossier_add(id: 1, dossier_ids: [10, 20])
+      result = CashCtrl::Order.dossier_add(id: 1, dossier_ids: [10, 20])
 
       assert result["success"]
     end
@@ -91,7 +91,7 @@ class OrderTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Order.dossier_remove(id: 1, dossier_ids: [10])
+      result = CashCtrl::Order.dossier_remove(id: 1, dossier_ids: [10])
 
       assert result["success"]
     end
@@ -105,9 +105,9 @@ class OrderTest < Minitest::Spec
         }
       )
 
-      doc = Cashctrl::Order::Document.read(id: 1)
+      doc = CashCtrl::Order::Document.read(id: 1)
 
-      assert_instance_of Cashctrl::Models::OrderDocument, doc
+      assert_instance_of CashCtrl::Models::OrderDocument, doc
     end
 
     it "reads document as PDF" do
@@ -115,7 +115,7 @@ class OrderTest < Minitest::Spec
         status: 200, body: "%PDF-1.4", headers: { "Content-Type" => "application/pdf" }
       )
 
-      pdf = Cashctrl::Order::Document.read_pdf(id: 1)
+      pdf = CashCtrl::Order::Document.read_pdf(id: 1)
 
       assert_includes pdf, "%PDF"
     end
@@ -125,7 +125,7 @@ class OrderTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Order::Document.mail(id: 1, recipient_email: "client@example.com")
+      result = CashCtrl::Order::Document.mail(id: 1, recipient_email: "client@example.com")
 
       assert result["success"]
     end
@@ -143,7 +143,7 @@ class OrderTest < Minitest::Spec
         }
       )
 
-      categories = Cashctrl::Order::Category.list
+      categories = CashCtrl::Order::Category.list
 
       assert_equal 2, categories.count
     end

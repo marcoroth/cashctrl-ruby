@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Cashctrl
+module CashCtrl
   module Resources
     class SequenceNumber < Base
       api_path "sequencenumber"

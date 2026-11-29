@@ -8,7 +8,7 @@ class PersonTest < Minitest::Spec
   end
 
   after do
-    Cashctrl.reset!
+    CashCtrl.reset!
   end
 
   describe "Person" do
@@ -23,10 +23,10 @@ class PersonTest < Minitest::Spec
         }
       )
 
-      persons = Cashctrl::Person.list
+      persons = CashCtrl::Person.list
 
       assert_equal 2, persons.count
-      assert_instance_of Cashctrl::Models::Person, persons.first
+      assert_instance_of CashCtrl::Models::Person, persons.first
       assert_equal "John", persons.first.first_name
       assert_equal "Doe", persons.first.last_name
     end
@@ -36,7 +36,7 @@ class PersonTest < Minitest::Spec
         response_body: { "success" => true, "insertId" => 123 }
       )
 
-      result = Cashctrl::Person.create(firstName: "New", lastName: "Person", isCustomer: true)
+      result = CashCtrl::Person.create(firstName: "New", lastName: "Person", isCustomer: true)
 
       assert result["success"]
       assert_equal 123, result["insertId"]
@@ -47,7 +47,7 @@ class PersonTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Person.categorize(ids: [1, 2], target: 5)
+      result = CashCtrl::Person.categorize(ids: [1, 2], target: 5)
 
       assert result["success"]
     end
@@ -57,7 +57,7 @@ class PersonTest < Minitest::Spec
         status: 200, body: "BEGIN:VCARD\nVERSION:3.0\nEND:VCARD", headers: {}
       )
 
-      vcf = Cashctrl::Person.list_vcf
+      vcf = CashCtrl::Person.list_vcf
 
       assert_includes vcf, "BEGIN:VCARD"
     end
@@ -75,7 +75,7 @@ class PersonTest < Minitest::Spec
         }
       )
 
-      categories = Cashctrl::Person::Category.list
+      categories = CashCtrl::Person::Category.list
 
       assert_equal 2, categories.count
     end
@@ -93,7 +93,7 @@ class PersonTest < Minitest::Spec
         }
       )
 
-      titles = Cashctrl::Person::Title.list
+      titles = CashCtrl::Person::Title.list
 
       assert_equal 2, titles.count
     end

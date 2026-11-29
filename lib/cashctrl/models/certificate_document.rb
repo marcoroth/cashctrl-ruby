@@ -2,7 +2,7 @@
 
 # This file is auto-generated from schema.yml. Do not edit manually.
 
-module Cashctrl
+module CashCtrl
   module Models
     class CertificateDocument < Resource
       attribute :certificate_id, type: :integer

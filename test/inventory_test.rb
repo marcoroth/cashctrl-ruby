@@ -8,7 +8,7 @@ class InventoryTest < Minitest::Spec
   end
 
   after do
-    Cashctrl.reset!
+    CashCtrl.reset!
   end
 
   describe "Inventory::Article" do
@@ -23,10 +23,10 @@ class InventoryTest < Minitest::Spec
         }
       )
 
-      articles = Cashctrl::Resources::Inventory::Article.list
+      articles = CashCtrl::Resources::Inventory::Article.list
 
       assert_equal 2, articles.count
-      assert_instance_of Cashctrl::Models::Article, articles.first
+      assert_instance_of CashCtrl::Models::Article, articles.first
       assert_equal "Product A", articles.first.name
     end
 
@@ -37,9 +37,9 @@ class InventoryTest < Minitest::Spec
         }
       )
 
-      article = Cashctrl::Resources::Inventory::Article.read(id: 1)
+      article = CashCtrl::Resources::Inventory::Article.read(id: 1)
 
-      assert_instance_of Cashctrl::Models::Article, article
+      assert_instance_of CashCtrl::Models::Article, article
       assert_equal "Product A", article.name
     end
 
@@ -48,7 +48,7 @@ class InventoryTest < Minitest::Spec
         response_body: { "success" => true, "insertId" => 10 }
       )
 
-      result = Cashctrl::Resources::Inventory::Article.create(name: "New Product", unitPrice: 100)
+      result = CashCtrl::Resources::Inventory::Article.create(name: "New Product", unitPrice: 100)
 
       assert result["success"]
     end
@@ -58,7 +58,7 @@ class InventoryTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Resources::Inventory::Article.categorize(ids: [1, 2], target: 5)
+      result = CashCtrl::Resources::Inventory::Article.categorize(ids: [1, 2], target: 5)
 
       assert result["success"]
     end
@@ -68,7 +68,7 @@ class InventoryTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Resources::Inventory::Article.update_attachments(id: 1, file_ids: [10, 20])
+      result = CashCtrl::Resources::Inventory::Article.update_attachments(id: 1, file_ids: [10, 20])
 
       assert result["success"]
     end
@@ -86,10 +86,10 @@ class InventoryTest < Minitest::Spec
         }
       )
 
-      assets = Cashctrl::Resources::Inventory::Asset.list
+      assets = CashCtrl::Resources::Inventory::Asset.list
 
       assert_equal 2, assets.count
-      assert_instance_of Cashctrl::Models::Asset, assets.first
+      assert_instance_of CashCtrl::Models::Asset, assets.first
     end
 
     it "reads single asset" do
@@ -99,9 +99,9 @@ class InventoryTest < Minitest::Spec
         }
       )
 
-      asset = Cashctrl::Resources::Inventory::Asset.read(id: 1)
+      asset = CashCtrl::Resources::Inventory::Asset.read(id: 1)
 
-      assert_instance_of Cashctrl::Models::Asset, asset
+      assert_instance_of CashCtrl::Models::Asset, asset
       assert_equal "Computer", asset.name
     end
 
@@ -110,7 +110,7 @@ class InventoryTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Resources::Inventory::Asset.categorize(ids: [1, 2], target: 3)
+      result = CashCtrl::Resources::Inventory::Asset.categorize(ids: [1, 2], target: 3)
 
       assert result["success"]
     end
@@ -120,7 +120,7 @@ class InventoryTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Resources::Inventory::Asset.update_attachments(id: 1, file_ids: [5])
+      result = CashCtrl::Resources::Inventory::Asset.update_attachments(id: 1, file_ids: [5])
 
       assert result["success"]
     end
@@ -139,10 +139,10 @@ class InventoryTest < Minitest::Spec
         }
       )
 
-      units = Cashctrl::Resources::Inventory::Unit.list
+      units = CashCtrl::Resources::Inventory::Unit.list
 
       assert_equal 3, units.count
-      assert_instance_of Cashctrl::Models::Unit, units.first
+      assert_instance_of CashCtrl::Models::Unit, units.first
       assert_equal "Piece", units.first.name
     end
 
@@ -151,7 +151,7 @@ class InventoryTest < Minitest::Spec
         response_body: { "success" => true, "insertId" => 4 }
       )
 
-      result = Cashctrl::Resources::Inventory::Unit.create(name: "Liter")
+      result = CashCtrl::Resources::Inventory::Unit.create(name: "Liter")
 
       assert result["success"]
     end

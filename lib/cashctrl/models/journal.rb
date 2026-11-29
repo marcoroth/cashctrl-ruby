@@ -2,7 +2,7 @@
 
 # This file is auto-generated from schema.yml. Do not edit manually.
 
-module Cashctrl
+module CashCtrl
   module Models
     class Journal < Resource
       attribute :debit_id, type: :integer

@@ -8,7 +8,7 @@ class LocationTest < Minitest::Spec
   end
 
   after do
-    Cashctrl.reset!
+    CashCtrl.reset!
   end
 
   describe "Location" do
@@ -23,10 +23,10 @@ class LocationTest < Minitest::Spec
         }
       )
 
-      locations = Cashctrl::Location.list
+      locations = CashCtrl::Location.list
 
       assert_equal 2, locations.count
-      assert_instance_of Cashctrl::Models::Location, locations.first
+      assert_instance_of CashCtrl::Models::Location, locations.first
       assert_equal "Main Office", locations.first.name
     end
 
@@ -37,9 +37,9 @@ class LocationTest < Minitest::Spec
         }
       )
 
-      location = Cashctrl::Location.read(id: 1)
+      location = CashCtrl::Location.read(id: 1)
 
-      assert_instance_of Cashctrl::Models::Location, location
+      assert_instance_of CashCtrl::Models::Location, location
       assert_equal "Main Office", location.name
     end
 
@@ -48,7 +48,7 @@ class LocationTest < Minitest::Spec
         response_body: { "success" => true, "insertId" => 3 }
       )
 
-      result = Cashctrl::Location.create(name: "New Office", address: "789 New St")
+      result = CashCtrl::Location.create(name: "New Office", address: "789 New St")
 
       assert result["success"]
       assert_equal 3, result["insertId"]
@@ -59,7 +59,7 @@ class LocationTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Location.update(id: 1, name: "Updated Office")
+      result = CashCtrl::Location.update(id: 1, name: "Updated Office")
 
       assert result["success"]
     end
@@ -69,7 +69,7 @@ class LocationTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Location.delete(ids: [1])
+      result = CashCtrl::Location.delete(ids: [1])
 
       assert result["success"]
     end
@@ -85,7 +85,7 @@ class LocationTest < Minitest::Spec
         }
       )
 
-      assert_equal "First", Cashctrl::Location.first.name
+      assert_equal "First", CashCtrl::Location.first.name
 
       stub_cashctrl_request(:get, "location/list.json",
         response_body: {
@@ -97,7 +97,7 @@ class LocationTest < Minitest::Spec
         }
       )
 
-      assert_equal "Last", Cashctrl::Location.last.name
+      assert_equal "Last", CashCtrl::Location.last.name
     end
   end
 end

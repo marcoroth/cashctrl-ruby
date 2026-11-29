@@ -8,7 +8,7 @@ class PaginationTest < Minitest::Spec
   end
 
   after do
-    Cashctrl.reset!
+    CashCtrl.reset!
   end
 
   def json_response(body)
@@ -28,7 +28,7 @@ class PaginationTest < Minitest::Spec
                .with(query: hash_including("start" => "100", "limit" => "100"))
                .to_return(json_response("data" => accounts(101..150), "total" => 150))
 
-      result = Cashctrl::Account.all
+      result = CashCtrl::Account.all
 
       assert_requested first
       assert_requested second
@@ -45,14 +45,14 @@ class PaginationTest < Minitest::Spec
         .with(query: hash_including("start" => "2", "limit" => "2"))
         .to_return(json_response("data" => accounts(3..3), "total" => 3))
 
-      assert_equal [1, 2, 3], Cashctrl::Account.all(limit: 2).map(&:id)
+      assert_equal [1, 2, 3], CashCtrl::Account.all(limit: 2).map(&:id)
     end
 
     it "stops after one page when the response has no total" do
       stub = stub_request(:get, %r{https://testorg\.cashctrl\.com/api/v1/account/category/list\.json})
              .to_return(json_response("data" => [{ "id" => 1 }]))
 
-      assert_equal 1, Cashctrl::Resources::Account::Category.all.size
+      assert_equal 1, CashCtrl::Resources::Account::Category.all.size
       assert_requested stub, times: 1
     end
   end
@@ -66,7 +66,7 @@ class PaginationTest < Minitest::Spec
         .with(query: hash_including("start" => "100"))
         .to_return(json_response("data" => [{ "id" => 999, "number" => 6500, "name" => "Office" }], "total" => 101))
 
-      assert_equal 999, Cashctrl::Account.find_by_number("6500").id
+      assert_equal 999, CashCtrl::Account.find_by_number("6500").id
     end
   end
 end

@@ -2,7 +2,7 @@
 
 require "rexml/document"
 
-module Cashctrl
+module CashCtrl
   class LocalizedString
     LOCALIZED_PATTERN = %r{<values>.*?</values>}m
 
@@ -39,7 +39,7 @@ module Cashctrl
       current_locale = if defined?(I18n) && I18n.respond_to?(:locale)
                          I18n.locale.to_s.downcase
                        else
-                         Cashctrl.configuration&.language&.downcase || "en"
+                         CashCtrl.configuration&.language&.downcase || "en"
                        end
 
       value = @translations[current_locale] || @translations["en"] || @translations.values.first

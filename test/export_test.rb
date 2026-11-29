@@ -5,11 +5,11 @@ require "test_helper"
 class ExportTest < Minitest::Spec
   before do
     setup_test_client
-    @client = Cashctrl::Client.new(org: "testorg", api_key: "testkey")
+    @client = CashCtrl::Client.new(org: "testorg", api_key: "testkey")
   end
 
   after do
-    Cashctrl.reset!
+    CashCtrl.reset!
   end
 
   describe "Export formats" do

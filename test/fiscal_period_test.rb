@@ -8,7 +8,7 @@ class FiscalPeriodTest < Minitest::Spec
   end
 
   after do
-    Cashctrl.reset!
+    CashCtrl.reset!
   end
 
   describe "FiscalPeriod" do
@@ -23,10 +23,10 @@ class FiscalPeriodTest < Minitest::Spec
         }
       )
 
-      periods = Cashctrl::FiscalPeriod.list
+      periods = CashCtrl::FiscalPeriod.list
 
       assert_equal 2, periods.count
-      assert_instance_of Cashctrl::Models::FiscalPeriod, periods.first
+      assert_instance_of CashCtrl::Models::FiscalPeriod, periods.first
     end
 
     it "returns the current fiscal period" do
@@ -40,9 +40,9 @@ class FiscalPeriodTest < Minitest::Spec
         }
       )
 
-      current = Cashctrl::FiscalPeriod.current
+      current = CashCtrl::FiscalPeriod.current
 
-      assert_instance_of Cashctrl::Models::FiscalPeriod, current
+      assert_instance_of CashCtrl::Models::FiscalPeriod, current
       assert_equal 2, current.id
       assert_equal "2025", current.name
       assert current.is_current
@@ -55,7 +55,7 @@ class FiscalPeriodTest < Minitest::Spec
         }
       )
 
-      result = Cashctrl::FiscalPeriod.result(id: 1)
+      result = CashCtrl::FiscalPeriod.result(id: 1)
 
       assert result["data"]["profit"]
     end
@@ -67,7 +67,7 @@ class FiscalPeriodTest < Minitest::Spec
         }
       )
 
-      depreciations = Cashctrl::FiscalPeriod.depreciations(id: 1)
+      depreciations = CashCtrl::FiscalPeriod.depreciations(id: 1)
 
       assert_equal 1, depreciations["data"].count
     end
@@ -77,7 +77,7 @@ class FiscalPeriodTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::FiscalPeriod.switch(id: 2)
+      result = CashCtrl::FiscalPeriod.switch(id: 2)
 
       assert result["success"]
     end
@@ -87,7 +87,7 @@ class FiscalPeriodTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::FiscalPeriod.book_depreciations(id: 1)
+      result = CashCtrl::FiscalPeriod.book_depreciations(id: 1)
 
       assert result["success"]
     end
@@ -97,7 +97,7 @@ class FiscalPeriodTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::FiscalPeriod.complete(id: 1)
+      result = CashCtrl::FiscalPeriod.complete(id: 1)
 
       assert result["success"]
     end
@@ -107,7 +107,7 @@ class FiscalPeriodTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::FiscalPeriod.reopen(id: 1)
+      result = CashCtrl::FiscalPeriod.reopen(id: 1)
 
       assert result["success"]
     end
@@ -117,7 +117,7 @@ class FiscalPeriodTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::FiscalPeriod.complete_months(id: 1, months: [1, 2, 3])
+      result = CashCtrl::FiscalPeriod.complete_months(id: 1, months: [1, 2, 3])
 
       assert result["success"]
     end
@@ -127,7 +127,7 @@ class FiscalPeriodTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::FiscalPeriod.reopen_months(id: 1, months: [1, 2])
+      result = CashCtrl::FiscalPeriod.reopen_months(id: 1, months: [1, 2])
 
       assert result["success"]
     end

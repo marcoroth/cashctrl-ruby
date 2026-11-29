@@ -15,7 +15,7 @@ def stub_cashctrl_request(method, path, response_body:, status: 200)
 end
 
 def setup_test_client
-  Cashctrl.configure do |config|
+  CashCtrl.configure do |config|
     config.org = "testorg"
     config.api_key = "testkey"
   end

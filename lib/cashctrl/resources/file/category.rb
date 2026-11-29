@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-module Cashctrl
+module CashCtrl
   module Resources
-    class CashctrlFile
+    class CashCtrlFile
       class Category < Base
         api_path "file/category"
         model_class Models::Category

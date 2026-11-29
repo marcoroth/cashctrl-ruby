@@ -27,7 +27,7 @@ gem install cashctrl
 ### Global Configuration
 
 ```ruby
-Cashctrl.configure do |config|
+CashCtrl.configure do |config|
   config.org = "your-organization"
   config.api_key = ENV["CASHCTRL_API_KEY"]
   config.language = "en"
@@ -43,7 +43,7 @@ end
 For multi-tenant applications or testing:
 
 ```ruby
-client = Cashctrl::Client.new(
+client = CashCtrl::Client.new(
   org: "other-organization",
   api_key: "different-api-key",
   language: "de"
@@ -61,37 +61,37 @@ The gem supports two usage patterns:
 **List all accounts:**
 
 ```ruby
-Cashctrl::Account.list
+CashCtrl::Account.list
 ```
 
 **Read a specific account:**
 
 ```ruby
-Cashctrl::Account.read(id: 1)
+CashCtrl::Account.read(id: 1)
 ```
 
 **Create an account:**
 
 ```ruby
-Cashctrl::Account.create(number: "1000", name: "Cash", categoryId: 1)
+CashCtrl::Account.create(number: "1000", name: "Cash", categoryId: 1)
 ```
 
 **Update an account:**
 
 ```ruby
-Cashctrl::Account.update(id: 1, name: "Updated Name")
+CashCtrl::Account.update(id: 1, name: "Updated Name")
 ```
 
 **Delete accounts:**
 
 ```ruby
-Cashctrl::Account.delete(ids: [1, 2, 3])
+CashCtrl::Account.delete(ids: [1, 2, 3])
 ```
 
 #### 2. Client Instance (custom configuration)
 
 ```ruby
-client = Cashctrl::Client.new(org: "myorg", api_key: "key")
+client = CashCtrl::Client.new(org: "myorg", api_key: "key")
 
 client.accounts.list
 client.accounts.read(id: 1)
@@ -105,11 +105,11 @@ client.orders.list
 All resources support these shortcuts and aliases:
 
 ```ruby
-Cashctrl::Account.all            # every page of .list
-Cashctrl::Account.find(1)        # alias for .read(id: 1)
+CashCtrl::Account.all            # every page of .list
+CashCtrl::Account.find(1)        # alias for .read(id: 1)
 
-Cashctrl::Account.first          # alias for .list.first
-Cashctrl::Account.last           # alias for .list.last
+CashCtrl::Account.first          # alias for .list.first
+CashCtrl::Account.last           # alias for .list.last
 
 client.accounts.all
 client.accounts.find(1)
@@ -123,109 +123,109 @@ client.orders.first
 **List accounts:**
 
 ```ruby
-Cashctrl::Account.list
+CashCtrl::Account.list
 ```
 
 **Get first or last account:**
 
 ```ruby
-Cashctrl::Account.first
-Cashctrl::Account.last
+CashCtrl::Account.first
+CashCtrl::Account.last
 ```
 
 **Find account by number:**
 
 ```ruby
-Cashctrl::Account.find_by_number("1000")
+CashCtrl::Account.find_by_number("1000")
 ```
 
 **Get account balance:**
 
 ```ruby
-Cashctrl::Account.balance(id: 1, date: "2024-12-31")
+CashCtrl::Account.balance(id: 1, date: "2024-12-31")
 ```
 
 **Account categories:**
 
 ```ruby
-Cashctrl::Account::Category.list
-Cashctrl::Account::Category.tree
+CashCtrl::Account::Category.list
+CashCtrl::Account::Category.tree
 ```
 
 **Bank accounts:**
 
 ```ruby
-Cashctrl::Account::Bank.list
-Cashctrl::Account::Bank.create(name: "Main Bank", accountId: 1)
+CashCtrl::Account::Bank.list
+CashCtrl::Account::Bank.create(name: "Main Bank", accountId: 1)
 ```
 
 **Cost centers:**
 
 ```ruby
-Cashctrl::Account::CostCenter.list
-Cashctrl::Account::CostCenter.balance(id: 1)
+CashCtrl::Account::CostCenter.list
+CashCtrl::Account::CostCenter.balance(id: 1)
 ```
 
 #### Persons (Contacts)
 
 ```ruby
-Cashctrl::Person.list
-Cashctrl::Person.read(id: 1)
-Cashctrl::Person.create(firstName: "John", lastName: "Doe", isCustomer: true)
-Cashctrl::Person.categorize(ids: [1, 2], target: 5)
+CashCtrl::Person.list
+CashCtrl::Person.read(id: 1)
+CashCtrl::Person.create(firstName: "John", lastName: "Doe", isCustomer: true)
+CashCtrl::Person.categorize(ids: [1, 2], target: 5)
 ```
 
 **Person categories:**
 
 ```ruby
-Cashctrl::Person::Category.list
-Cashctrl::Person::Category.tree
+CashCtrl::Person::Category.list
+CashCtrl::Person::Category.tree
 ```
 
 **Titles (Mr., Mrs., etc.):**
 
 ```ruby
-Cashctrl::Person::Title.list
+CashCtrl::Person::Title.list
 ```
 
 #### Orders (Invoices, Quotes, etc.)
 
 ```ruby
-Cashctrl::Order.list
-Cashctrl::Order.read(id: 1)
-Cashctrl::Order.create(
+CashCtrl::Order.list
+CashCtrl::Order.read(id: 1)
+CashCtrl::Order.create(
   associateId: 1,
   categoryId: 1,
   items: [{ accountId: 100, name: "Service", unitPrice: 100 }].to_json
 )
-Cashctrl::Order.update_status(id: 1, status: "S")
+CashCtrl::Order.update_status(id: 1, status: "S")
 ```
 
 **Order documents (PDF generation):**
 
 ```ruby
-Cashctrl::Order::Document.read(id: 1)
-Cashctrl::Order::Document.read_pdf(id: 1)
-Cashctrl::Order::Document.mail(id: 1, recipientEmail: "client@example.com")
+CashCtrl::Order::Document.read(id: 1)
+CashCtrl::Order::Document.read_pdf(id: 1)
+CashCtrl::Order::Document.mail(id: 1, recipientEmail: "client@example.com")
 ```
 
 **Order categories:**
 
 ```ruby
-Cashctrl::Order::Category.list
+CashCtrl::Order::Category.list
 ```
 
 #### Journal Entries
 
 ```ruby
-Cashctrl::Journal.list
-Cashctrl::Journal.read(id: 1)
+CashCtrl::Journal.list
+CashCtrl::Journal.read(id: 1)
 ```
 
 **Create with account IDs:**
 
 ```ruby
-Cashctrl::Journal.create(
+CashCtrl::Journal.create(
   debitId: 1,
   creditId: 2,
   amount: 100.00,
@@ -237,7 +237,7 @@ Cashctrl::Journal.create(
 **Create with account numbers:**
 
 ```ruby
-Cashctrl::Journal.create(
+CashCtrl::Journal.create(
   debit: "1000",
   credit: "2000",
   amount: 100.00,
@@ -249,10 +249,10 @@ Cashctrl::Journal.create(
 **Create with Account objects:**
 
 ```ruby
-cash_account = Cashctrl::Account.find_by_number("1000")
-bank_account = Cashctrl::Account.find_by_number("1020")
+cash_account = CashCtrl::Account.find_by_number("1000")
+bank_account = CashCtrl::Account.find_by_number("1020")
 
-Cashctrl::Journal.create(
+CashCtrl::Journal.create(
   debit: cash_account,
   credit: bank_account,
   amount: 500.00,
@@ -264,57 +264,57 @@ Cashctrl::Journal.create(
 #### Currencies
 
 ```ruby
-Cashctrl::Currency.list
-Cashctrl::Currency.read(id: 1)
-Cashctrl::Currency.exchange_rate(from: "CHF", to: "EUR", date: "2024-01-15")
+CashCtrl::Currency.list
+CashCtrl::Currency.read(id: 1)
+CashCtrl::Currency.exchange_rate(from: "CHF", to: "EUR", date: "2024-01-15")
 ```
 
 #### Tax Rates
 
 ```ruby
-Cashctrl::Tax.list
-Cashctrl::Tax.read(id: 1)
-Cashctrl::Tax.create(name: "VAT 8.1%", percentage: 8.1)
+CashCtrl::Tax.list
+CashCtrl::Tax.read(id: 1)
+CashCtrl::Tax.create(name: "VAT 8.1%", percentage: 8.1)
 ```
 
 #### Fiscal Periods
 
 ```ruby
-Cashctrl::FiscalPeriod.list
-Cashctrl::FiscalPeriod.current
-Cashctrl::FiscalPeriod.result(id: 1)
-Cashctrl::FiscalPeriod.switch(id: 2)
-Cashctrl::FiscalPeriod.complete(id: 1)
-Cashctrl::FiscalPeriod.book_depreciations(id: 1)
+CashCtrl::FiscalPeriod.list
+CashCtrl::FiscalPeriod.current
+CashCtrl::FiscalPeriod.result(id: 1)
+CashCtrl::FiscalPeriod.switch(id: 2)
+CashCtrl::FiscalPeriod.complete(id: 1)
+CashCtrl::FiscalPeriod.book_depreciations(id: 1)
 ```
 
 **Get journals for the current fiscal period**
 
 ```ruby
-period = Cashctrl::FiscalPeriod.current
-journals = Cashctrl::Journal.list(fiscalPeriodId: period.id)
+period = CashCtrl::FiscalPeriod.current
+journals = CashCtrl::Journal.list(fiscalPeriodId: period.id)
 ```
 
 #### Reports
 
 ```ruby
-Cashctrl::Report.tree
+CashCtrl::Report.tree
 ```
 
 **Report collections:**
 
 ```ruby
-Cashctrl::Report::Collection.read(id: 1)
-Cashctrl::Report::Collection.download_pdf(id: 1)
-Cashctrl::Report::Collection.download_annual_report(id: 1)
+CashCtrl::Report::Collection.read(id: 1)
+CashCtrl::Report::Collection.download_pdf(id: 1)
+CashCtrl::Report::Collection.download_annual_report(id: 1)
 ```
 
 **Report elements:**
 
 ```ruby
-Cashctrl::Report::Element.read(id: 1)
-Cashctrl::Report::Element.data(id: 1)
-Cashctrl::Report::Element.download_xlsx(id: 1)
+CashCtrl::Report::Element.read(id: 1)
+CashCtrl::Report::Element.data(id: 1)
+CashCtrl::Report::Element.download_xlsx(id: 1)
 ```
 
 #### Inventory
@@ -322,20 +322,20 @@ Cashctrl::Report::Element.download_xlsx(id: 1)
 **Articles:**
 
 ```ruby
-Cashctrl::Resources::Inventory::Article.list
-Cashctrl::Resources::Inventory::Article.create(name: "Product", unitPrice: 50.00)
+CashCtrl::Resources::Inventory::Article.list
+CashCtrl::Resources::Inventory::Article.create(name: "Product", unitPrice: 50.00)
 ```
 
 **Fixed assets:**
 
 ```ruby
-Cashctrl::Resources::Inventory::Asset.list
+CashCtrl::Resources::Inventory::Asset.list
 ```
 
 **Units:**
 
 ```ruby
-Cashctrl::Resources::Inventory::Unit.list
+CashCtrl::Resources::Inventory::Unit.list
 ```
 
 #### Files
@@ -359,7 +359,7 @@ API responses are automatically converted to typed Ruby objects.
 **List returns a Collection:**
 
 ```ruby
-accounts = Cashctrl::Account.list
+accounts = CashCtrl::Account.list
 accounts.class
 accounts.total
 accounts.each { |a| puts a.name }
@@ -378,7 +378,7 @@ account.number
 **Read also returns typed models:**
 
 ```ruby
-account = Cashctrl::Account.read(id: 1)
+account = CashCtrl::Account.read(id: 1)
 account.class
 ```
 
@@ -389,7 +389,7 @@ Fields are automatically converted to appropriate Ruby types.
 **DateTime fields:**
 
 ```ruby
-account = Cashctrl::Account.read(id: 1)
+account = CashCtrl::Account.read(id: 1)
 account.created
 account.last_updated
 ```
@@ -410,7 +410,7 @@ account.is_inactive
 **Date fields:**
 
 ```ruby
-person = Cashctrl::Person.read(id: 1)
+person = CashCtrl::Person.read(id: 1)
 person.date_birth
 ```
 
@@ -419,7 +419,7 @@ person.date_birth
 The original API response is always available:
 
 ```ruby
-account = Cashctrl::Account.read(id: 1)
+account = CashCtrl::Account.read(id: 1)
 account.raw_data
 ```
 
@@ -430,7 +430,7 @@ CashCtrl returns multi-language strings in XML format. These are automatically p
 **Localized fields return LocalizedString objects:**
 
 ```ruby
-account = Cashctrl::Account.read(id: 1)
+account = CashCtrl::Account.read(id: 1)
 account.category_display.class
 ```
 
@@ -457,7 +457,7 @@ account.category_display.to_h
 
 The locale is determined by (in order of priority):
 1. `I18n.locale` if I18n is available
-2. `Cashctrl.configuration.language`
+2. `CashCtrl.configuration.language`
 3. Falls back to `"en"`
 
 ### Export Formats
@@ -474,19 +474,19 @@ client.accounts.list_pdf
 
 ```ruby
 begin
-  Cashctrl::Account.read(id: 999999)
-rescue Cashctrl::AuthenticationError => e
+  CashCtrl::Account.read(id: 999999)
+rescue CashCtrl::AuthenticationError => e
   puts "Invalid API key"
-rescue Cashctrl::NotFoundError => e
+rescue CashCtrl::NotFoundError => e
   puts "Resource not found"
-rescue Cashctrl::ValidationError => e
+rescue CashCtrl::ValidationError => e
   puts "Validation failed"
   puts e.errors
-rescue Cashctrl::RateLimitError => e
+rescue CashCtrl::RateLimitError => e
   puts "Too many requests"
-rescue Cashctrl::ServerError => e
+rescue CashCtrl::ServerError => e
   puts "Server error (5xx)"
-rescue Cashctrl::Error => e
+rescue CashCtrl::Error => e
   puts "Generic error"
 end
 ```
@@ -495,35 +495,35 @@ end
 
 | Resource | Class |
 |----------|-------|
-| Accounts | `Cashctrl::Account` |
-| Account Banks | `Cashctrl::Account::Bank` |
-| Account Categories | `Cashctrl::Account::Category` |
-| Cost Centers | `Cashctrl::Account::CostCenter` |
-| Currencies | `Cashctrl::Currency` |
-| Custom Fields | `Cashctrl::CustomField` |
-| Files | `Cashctrl::Resources::CashctrlFile` |
-| Fiscal Periods | `Cashctrl::FiscalPeriod` |
-| History | `Cashctrl::Resources::History` |
-| Inventory Articles | `Cashctrl::Resources::Inventory::Article` |
-| Inventory Assets | `Cashctrl::Resources::Inventory::Asset` |
-| Inventory Units | `Cashctrl::Resources::Inventory::Unit` |
-| Journal | `Cashctrl::Journal` |
-| Locations | `Cashctrl::Location` |
-| Orders | `Cashctrl::Order` |
-| Order Categories | `Cashctrl::Order::Category` |
-| Order Documents | `Cashctrl::Order::Document` |
-| Persons | `Cashctrl::Person` |
-| Person Categories | `Cashctrl::Person::Category` |
-| Person Titles | `Cashctrl::Person::Title` |
-| Reports | `Cashctrl::Report` |
-| Report Collections | `Cashctrl::Report::Collection` |
-| Report Elements | `Cashctrl::Report::Element` |
-| Roundings | `Cashctrl::Rounding` |
-| Salary (all sub-resources) | `Cashctrl::Resources::Salary::*` |
-| Sequence Numbers | `Cashctrl::SequenceNumber` |
-| Settings | `Cashctrl::Setting` |
-| Tax Rates | `Cashctrl::Tax` |
-| Text Templates | `Cashctrl::Text` |
+| Accounts | `CashCtrl::Account` |
+| Account Banks | `CashCtrl::Account::Bank` |
+| Account Categories | `CashCtrl::Account::Category` |
+| Cost Centers | `CashCtrl::Account::CostCenter` |
+| Currencies | `CashCtrl::Currency` |
+| Custom Fields | `CashCtrl::CustomField` |
+| Files | `CashCtrl::Resources::CashCtrlFile` |
+| Fiscal Periods | `CashCtrl::FiscalPeriod` |
+| History | `CashCtrl::Resources::History` |
+| Inventory Articles | `CashCtrl::Resources::Inventory::Article` |
+| Inventory Assets | `CashCtrl::Resources::Inventory::Asset` |
+| Inventory Units | `CashCtrl::Resources::Inventory::Unit` |
+| Journal | `CashCtrl::Journal` |
+| Locations | `CashCtrl::Location` |
+| Orders | `CashCtrl::Order` |
+| Order Categories | `CashCtrl::Order::Category` |
+| Order Documents | `CashCtrl::Order::Document` |
+| Persons | `CashCtrl::Person` |
+| Person Categories | `CashCtrl::Person::Category` |
+| Person Titles | `CashCtrl::Person::Title` |
+| Reports | `CashCtrl::Report` |
+| Report Collections | `CashCtrl::Report::Collection` |
+| Report Elements | `CashCtrl::Report::Element` |
+| Roundings | `CashCtrl::Rounding` |
+| Salary (all sub-resources) | `CashCtrl::Resources::Salary::*` |
+| Sequence Numbers | `CashCtrl::SequenceNumber` |
+| Settings | `CashCtrl::Setting` |
+| Tax Rates | `CashCtrl::Tax` |
+| Text Templates | `CashCtrl::Text` |
 
 ## API Documentation
 

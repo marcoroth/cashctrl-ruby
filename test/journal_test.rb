@@ -8,14 +8,14 @@ class JournalTest < Minitest::Spec
   end
 
   after do
-    Cashctrl.reset!
+    CashCtrl.reset!
   end
 
   describe "Journal.create with account resolution" do
     it "accepts integer account IDs" do
       stub_cashctrl_request(:post, "journal/create.json", response_body: { "success" => true, "insertId" => 1 })
 
-      result = Cashctrl::Journal.create(
+      result = CashCtrl::Journal.create(
         debitId: 1,
         creditId: 2,
         amount: 100.00,
@@ -39,7 +39,7 @@ class JournalTest < Minitest::Spec
 
       stub_cashctrl_request(:post, "journal/create.json", response_body: { "success" => true, "insertId" => 1 })
 
-      result = Cashctrl::Journal.create(
+      result = CashCtrl::Journal.create(
         debit: "1000",
         credit: "2000",
         amount: 100.00,
@@ -53,10 +53,10 @@ class JournalTest < Minitest::Spec
     it "accepts Account model objects" do
       stub_cashctrl_request(:post, "journal/create.json", response_body: { "success" => true, "insertId" => 1 })
 
-      debit_account = Cashctrl::Models::Account.new({ "id" => 10, "number" => "1000" })
-      credit_account = Cashctrl::Models::Account.new({ "id" => 20, "number" => "2000" })
+      debit_account = CashCtrl::Models::Account.new({ "id" => 10, "number" => "1000" })
+      credit_account = CashCtrl::Models::Account.new({ "id" => 20, "number" => "2000" })
 
-      result = Cashctrl::Journal.create(
+      result = CashCtrl::Journal.create(
         debit: debit_account,
         credit: credit_account,
         amount: 100.00,
@@ -69,7 +69,7 @@ class JournalTest < Minitest::Spec
 
     it "raises ArgumentError for invalid account type" do
       assert_raises(ArgumentError) do
-        Cashctrl::Journal.create(
+        CashCtrl::Journal.create(
           debit: 1.5, # Float is invalid
           credit: 2,
           amount: 100.00
@@ -86,7 +86,7 @@ class JournalTest < Minitest::Spec
       )
 
       assert_raises(ArgumentError) do
-        Cashctrl::Journal.create(
+        CashCtrl::Journal.create(
           debit: "9999", # Non-existent account
           credit: "1000",
           amount: 100.00

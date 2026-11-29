@@ -76,7 +76,7 @@ require_relative "cashctrl/resources/salary/sum"
 require_relative "cashctrl/resources/salary/template"
 require_relative "cashctrl/resources/salary/type"
 
-module Cashctrl
+module CashCtrl
   class << self
     attr_writer :configuration
 

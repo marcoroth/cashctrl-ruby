@@ -8,7 +8,7 @@ class TaxTest < Minitest::Spec
   end
 
   after do
-    Cashctrl.reset!
+    CashCtrl.reset!
   end
 
   describe "Tax" do
@@ -23,10 +23,10 @@ class TaxTest < Minitest::Spec
         }
       )
 
-      taxes = Cashctrl::Tax.list
+      taxes = CashCtrl::Tax.list
 
       assert_equal 2, taxes.count
-      assert_instance_of Cashctrl::Models::Tax, taxes.first
+      assert_instance_of CashCtrl::Models::Tax, taxes.first
       assert_equal "VAT 8.1%", taxes.first.name
     end
 
@@ -37,9 +37,9 @@ class TaxTest < Minitest::Spec
         }
       )
 
-      tax = Cashctrl::Tax.read(id: 1)
+      tax = CashCtrl::Tax.read(id: 1)
 
-      assert_instance_of Cashctrl::Models::Tax, tax
+      assert_instance_of CashCtrl::Models::Tax, tax
       assert_equal "VAT 8.1%", tax.name
     end
 
@@ -48,7 +48,7 @@ class TaxTest < Minitest::Spec
         response_body: { "success" => true, "insertId" => 10 }
       )
 
-      result = Cashctrl::Tax.create(name: "Custom Tax", percentage: 5.0)
+      result = CashCtrl::Tax.create(name: "Custom Tax", percentage: 5.0)
 
       assert result["success"]
       assert_equal 10, result["insertId"]
@@ -59,7 +59,7 @@ class TaxTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Tax.update(id: 1, percentage: 8.2)
+      result = CashCtrl::Tax.update(id: 1, percentage: 8.2)
 
       assert result["success"]
     end
@@ -69,7 +69,7 @@ class TaxTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Tax.delete(ids: [1, 2])
+      result = CashCtrl::Tax.delete(ids: [1, 2])
 
       assert result["success"]
     end
@@ -82,7 +82,7 @@ class TaxTest < Minitest::Spec
         }
       )
 
-      taxes = Cashctrl::Tax.all
+      taxes = CashCtrl::Tax.all
 
       assert_equal 1, taxes.count
     end
@@ -94,7 +94,7 @@ class TaxTest < Minitest::Spec
         }
       )
 
-      tax = Cashctrl::Tax.find(1)
+      tax = CashCtrl::Tax.find(1)
 
       assert_equal 1, tax.id
     end

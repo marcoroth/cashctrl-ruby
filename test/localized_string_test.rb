@@ -8,15 +8,15 @@ class LocalizedStringTest < Minitest::Spec
       localized = "<values><de>Deutsch</de><en>English</en></values>"
       plain = "Just a plain string"
 
-      assert Cashctrl::LocalizedString.localized?(localized)
-      refute Cashctrl::LocalizedString.localized?(plain)
-      refute Cashctrl::LocalizedString.localized?(nil)
-      refute Cashctrl::LocalizedString.localized?(123)
+      assert CashCtrl::LocalizedString.localized?(localized)
+      refute CashCtrl::LocalizedString.localized?(plain)
+      refute CashCtrl::LocalizedString.localized?(nil)
+      refute CashCtrl::LocalizedString.localized?(123)
     end
 
     it "parses localized XML strings" do
       xml = "<values><de>Deutsch</de><en>English</en><fr>Français</fr></values>"
-      localized = Cashctrl::LocalizedString.new(xml)
+      localized = CashCtrl::LocalizedString.new(xml)
 
       assert_equal "Deutsch", localized.de
       assert_equal "English", localized.en
@@ -26,7 +26,7 @@ class LocalizedStringTest < Minitest::Spec
 
     it "accesses translations via bracket notation" do
       xml = "<values><de>Deutsch</de><en>English</en></values>"
-      localized = Cashctrl::LocalizedString.new(xml)
+      localized = CashCtrl::LocalizedString.new(xml)
 
       assert_equal "Deutsch", localized["de"]
       assert_equal "English", localized["en"]
@@ -36,7 +36,7 @@ class LocalizedStringTest < Minitest::Spec
 
     it "handles prefixed localized strings" do
       xml = "CHF <values><de>Schweizer Franken</de><en>Swiss Franc</en></values>"
-      localized = Cashctrl::LocalizedString.new(xml)
+      localized = CashCtrl::LocalizedString.new(xml)
 
       assert_equal "CHF ", localized.prefix
       assert_equal "CHF Schweizer Franken", localized.de
@@ -46,21 +46,21 @@ class LocalizedStringTest < Minitest::Spec
 
     it "returns empty hash for non-matching strings" do
       invalid = "Not valid <xml"
-      localized = Cashctrl::LocalizedString.new(invalid)
+      localized = CashCtrl::LocalizedString.new(invalid)
 
       assert_equal({}, localized.to_h)
     end
 
     it "returns raw string for invalid localized XML" do
       invalid = "<values><de>Broken</values>"
-      localized = Cashctrl::LocalizedString.new(invalid)
+      localized = CashCtrl::LocalizedString.new(invalid)
 
       assert_equal({ "raw" => invalid }, localized.to_h)
     end
 
     it "returns to_s based on current locale" do
       xml = "<values><de>Deutsch</de><en>English</en></values>"
-      localized = Cashctrl::LocalizedString.new(xml)
+      localized = CashCtrl::LocalizedString.new(xml)
 
       # Default falls back to "en" or first available
       assert_includes ["Deutsch", "English"], localized.to_s
@@ -68,7 +68,7 @@ class LocalizedStringTest < Minitest::Spec
 
     it "compares equality with strings" do
       xml = "<values><de>Test</de><en>Test</en></values>"
-      localized = Cashctrl::LocalizedString.new(xml)
+      localized = CashCtrl::LocalizedString.new(xml)
 
       assert_equal localized, "Test"
     end
@@ -78,9 +78,9 @@ class LocalizedStringTest < Minitest::Spec
       xml2 = "<values><de>Test</de><en>Test</en></values>"
       xml3 = "<values><de>Different</de><en>Different</en></values>"
 
-      localized1 = Cashctrl::LocalizedString.new(xml1)
-      localized2 = Cashctrl::LocalizedString.new(xml2)
-      localized3 = Cashctrl::LocalizedString.new(xml3)
+      localized1 = CashCtrl::LocalizedString.new(xml1)
+      localized2 = CashCtrl::LocalizedString.new(xml2)
+      localized3 = CashCtrl::LocalizedString.new(xml3)
 
       assert_equal localized1, localized2
       refute_equal localized1, localized3
@@ -88,7 +88,7 @@ class LocalizedStringTest < Minitest::Spec
 
     it "responds to locale methods" do
       xml = "<values><de>Deutsch</de><en>English</en></values>"
-      localized = Cashctrl::LocalizedString.new(xml)
+      localized = CashCtrl::LocalizedString.new(xml)
 
       assert localized.respond_to?(:de)
       assert localized.respond_to?(:en)
@@ -97,7 +97,7 @@ class LocalizedStringTest < Minitest::Spec
 
     it "returns raw XML via raw method" do
       xml = "<values><de>Deutsch</de><en>English</en></values>"
-      localized = Cashctrl::LocalizedString.new(xml)
+      localized = CashCtrl::LocalizedString.new(xml)
 
       assert_equal xml, localized.raw
     end
@@ -106,10 +106,10 @@ class LocalizedStringTest < Minitest::Spec
       xml = "<values><de>Deutsch</de></values>"
       plain = "Plain string"
 
-      parsed_localized = Cashctrl::LocalizedString.parse(xml)
-      parsed_plain = Cashctrl::LocalizedString.parse(plain)
+      parsed_localized = CashCtrl::LocalizedString.parse(xml)
+      parsed_plain = CashCtrl::LocalizedString.parse(plain)
 
-      assert_instance_of Cashctrl::LocalizedString, parsed_localized
+      assert_instance_of CashCtrl::LocalizedString, parsed_localized
       assert_equal "Plain string", parsed_plain
     end
   end

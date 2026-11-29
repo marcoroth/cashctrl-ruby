@@ -8,7 +8,7 @@ class ApiTest < Minitest::Spec
   end
 
   after do
-    Cashctrl.reset!
+    CashCtrl.reset!
   end
 
   describe "Account API" do
@@ -23,11 +23,11 @@ class ApiTest < Minitest::Spec
         }
       )
 
-      accounts = Cashctrl::Account.list
+      accounts = CashCtrl::Account.list
 
-      assert_instance_of Cashctrl::Collection, accounts
+      assert_instance_of CashCtrl::Collection, accounts
       assert_equal 2, accounts.count
-      assert_instance_of Cashctrl::Models::Account, accounts.first
+      assert_instance_of CashCtrl::Models::Account, accounts.first
       assert_equal "1000", accounts.first.number
     end
 
@@ -38,9 +38,9 @@ class ApiTest < Minitest::Spec
         }
       )
 
-      account = Cashctrl::Account.read(id: 1)
+      account = CashCtrl::Account.read(id: 1)
 
-      assert_instance_of Cashctrl::Models::Account, account
+      assert_instance_of CashCtrl::Models::Account, account
       assert_equal 1, account.id
       assert_equal "Cash", account.name
     end
@@ -53,7 +53,7 @@ class ApiTest < Minitest::Spec
         }
       )
 
-      result = Cashctrl::Account.create(number: "2000", name: "New Account", categoryId: 1)
+      result = CashCtrl::Account.create(number: "2000", name: "New Account", categoryId: 1)
 
       assert_equal 123, result["insertId"]
     end
@@ -61,7 +61,7 @@ class ApiTest < Minitest::Spec
     it "updates account" do
       stub_cashctrl_request(:post, "account/update.json", response_body: { "success" => true })
 
-      result = Cashctrl::Account.update(id: 1, name: "Updated Name")
+      result = CashCtrl::Account.update(id: 1, name: "Updated Name")
 
       assert result["success"]
     end
@@ -69,7 +69,7 @@ class ApiTest < Minitest::Spec
     it "deletes accounts" do
       stub_cashctrl_request(:post, "account/delete.json", response_body: { "success" => true })
 
-      result = Cashctrl::Account.delete(ids: [1, 2])
+      result = CashCtrl::Account.delete(ids: [1, 2])
 
       assert result["success"]
     end
@@ -82,7 +82,7 @@ class ApiTest < Minitest::Spec
         }
       )
 
-      account = Cashctrl::Account.first
+      account = CashCtrl::Account.first
 
       assert_equal 1, account.id
     end
@@ -98,7 +98,7 @@ class ApiTest < Minitest::Spec
         }
       )
 
-      account = Cashctrl::Account.last
+      account = CashCtrl::Account.last
 
       assert_equal 2, account.id
     end
@@ -114,7 +114,7 @@ class ApiTest < Minitest::Spec
         }
       )
 
-      account = Cashctrl::Account.find_by_number("1100")
+      account = CashCtrl::Account.find_by_number("1100")
 
       assert_equal 2, account.id
       assert_equal "Bank", account.name
@@ -132,17 +132,17 @@ class ApiTest < Minitest::Spec
         }
       )
 
-      persons = Cashctrl::Person.list
+      persons = CashCtrl::Person.list
 
       assert_equal 1, persons.count
-      assert_instance_of Cashctrl::Models::Person, persons.first
+      assert_instance_of CashCtrl::Models::Person, persons.first
       assert_equal "John", persons.first.first_name
     end
   end
 
   describe "Client instance" do
     it "uses client instance for API calls" do
-      client = Cashctrl::Client.new(org: "testorg", api_key: "testkey")
+      client = CashCtrl::Client.new(org: "testorg", api_key: "testkey")
 
       stub_cashctrl_request(:get, "account/list.json",
         response_body: {
@@ -163,8 +163,8 @@ class ApiTest < Minitest::Spec
         status: 401, body: "{}", headers: { "Content-Type" => "application/json" }
       )
 
-      assert_raises(Cashctrl::AuthenticationError) do
-        Cashctrl::Account.list
+      assert_raises(CashCtrl::AuthenticationError) do
+        CashCtrl::Account.list
       end
     end
 
@@ -173,8 +173,8 @@ class ApiTest < Minitest::Spec
         status: 404, body: "{}", headers: { "Content-Type" => "application/json" }
       )
 
-      assert_raises(Cashctrl::NotFoundError) do
-        Cashctrl::Account.read(id: 999)
+      assert_raises(CashCtrl::NotFoundError) do
+        CashCtrl::Account.read(id: 999)
       end
     end
 
@@ -183,8 +183,8 @@ class ApiTest < Minitest::Spec
         status: 429, body: "{}", headers: { "Content-Type" => "application/json" }
       )
 
-      assert_raises(Cashctrl::RateLimitError) do
-        Cashctrl::Account.list
+      assert_raises(CashCtrl::RateLimitError) do
+        CashCtrl::Account.list
       end
     end
 
@@ -197,8 +197,8 @@ class ApiTest < Minitest::Spec
         }
       )
 
-      error = assert_raises(Cashctrl::ValidationError) do
-        Cashctrl::Account.create(number: "1000")
+      error = assert_raises(CashCtrl::ValidationError) do
+        CashCtrl::Account.create(number: "1000")
       end
 
       assert_includes error.message, "Validation failed"
@@ -209,8 +209,8 @@ class ApiTest < Minitest::Spec
         status: 500, body: "{}", headers: { "Content-Type" => "application/json" }
       )
 
-      assert_raises(Cashctrl::ServerError) do
-        Cashctrl::Account.list
+      assert_raises(CashCtrl::ServerError) do
+        CashCtrl::Account.list
       end
     end
   end

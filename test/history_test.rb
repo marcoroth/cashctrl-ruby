@@ -8,7 +8,7 @@ class HistoryTest < Minitest::Spec
   end
 
   after do
-    Cashctrl.reset!
+    CashCtrl.reset!
   end
 
   describe "History" do
@@ -35,10 +35,10 @@ class HistoryTest < Minitest::Spec
         }
       )
 
-      history = Cashctrl::Resources::History.list
+      history = CashCtrl::Resources::History.list
 
       assert_equal 2, history.count
-      assert_instance_of Cashctrl::Models::History, history.first
+      assert_instance_of CashCtrl::Models::History, history.first
       assert_equal "CREATE", history.first.action
     end
 
@@ -52,7 +52,7 @@ class HistoryTest < Minitest::Spec
         }
       )
 
-      history = Cashctrl::Resources::History.list(entityType: "ACCOUNT")
+      history = CashCtrl::Resources::History.list(entityType: "ACCOUNT")
 
       assert_equal 1, history.count
       assert_equal "ACCOUNT", history.first.entity_type
@@ -60,25 +60,25 @@ class HistoryTest < Minitest::Spec
 
     it "raises NotImplementedError for read" do
       assert_raises(NotImplementedError) do
-        Cashctrl::Resources::History.read(id: 1)
+        CashCtrl::Resources::History.read(id: 1)
       end
     end
 
     it "raises NotImplementedError for create" do
       assert_raises(NotImplementedError) do
-        Cashctrl::Resources::History.create(action: "TEST")
+        CashCtrl::Resources::History.create(action: "TEST")
       end
     end
 
     it "raises NotImplementedError for update" do
       assert_raises(NotImplementedError) do
-        Cashctrl::Resources::History.update(id: 1, action: "TEST")
+        CashCtrl::Resources::History.update(id: 1, action: "TEST")
       end
     end
 
     it "raises NotImplementedError for delete" do
       assert_raises(NotImplementedError) do
-        Cashctrl::Resources::History.delete(ids: [1])
+        CashCtrl::Resources::History.delete(ids: [1])
       end
     end
   end

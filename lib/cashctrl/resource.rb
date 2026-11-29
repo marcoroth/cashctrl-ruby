@@ -4,7 +4,7 @@ require "bigdecimal"
 require "date"
 require "json"
 
-module Cashctrl
+module CashCtrl
   class Resource
     class << self
       def attribute(name, type: :string, readonly: false)

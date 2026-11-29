@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Cashctrl
+module CashCtrl
   class Configuration
     attr_accessor :org, :api_key, :language
 
