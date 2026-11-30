@@ -23,6 +23,7 @@ require_relative "cashctrl/resources/custom_field"
 require_relative "cashctrl/resources/custom_field/group"
 require_relative "cashctrl/resources/history"
 require_relative "cashctrl/resources/location"
+require_relative "cashctrl/resources/organization"
 require_relative "cashctrl/resources/rounding"
 require_relative "cashctrl/resources/sequence_number"
 require_relative "cashctrl/resources/setting"
@@ -113,6 +114,7 @@ module CashCtrl
   Journal = Resources::Journal
   Location = Resources::Location
   Order = Resources::Order
+  Organization = Resources::Organization
   Person = Resources::Person
   Report = Resources::Report
   Rounding = Resources::Rounding

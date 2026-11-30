@@ -389,6 +389,12 @@ CashCtrl::Resources::Salary::Certificate::Document.read_pdf(ids: [7])
 CashCtrl::Resources::Salary::Payment.download(statement_ids: [1, 2], date: "2028-01-25")
 ```
 
+#### Organization
+
+```ruby
+logo = CashCtrl::Organization.logo # PNG, GIF or JPEG bytes
+```
+
 #### Files
 
 ```ruby
@@ -565,6 +571,7 @@ end
 | Journal | `CashCtrl::Journal` |
 | Locations | `CashCtrl::Location` |
 | Orders | `CashCtrl::Order` |
+| Organization (logo) | `CashCtrl::Organization` |
 | Order Categories | `CashCtrl::Order::Category` |
 | Order Documents | `CashCtrl::Order::Document` |
 | Persons | `CashCtrl::Person` |
