@@ -73,7 +73,7 @@ CashCtrl::Account.read(id: 1)
 **Create an account:**
 
 ```ruby
-CashCtrl::Account.create(number: "1000", name: "Cash", categoryId: 1)
+CashCtrl::Account.create(number: "1000", name: "Cash", category_id: 1)
 ```
 
 **Update an account:**
@@ -88,6 +88,8 @@ CashCtrl::Account.update(id: 1, name: "Updated Name")
 CashCtrl::Account.delete(ids: [1, 2, 3])
 ```
 
+Attributes and filters can be passed in snake_case. They are converted to CashCtrl's camelCase names before the request is sent, and camelCase keys are passed through unchanged. Keys inside nested arrays and hashes (like order `items`) are sent as given.
+
 #### 2. Client Instance (custom configuration)
 
 ```ruby
@@ -95,7 +97,7 @@ client = CashCtrl::Client.new(org: "myorg", api_key: "key")
 
 client.accounts.list
 client.accounts.read(id: 1)
-client.accounts.create(number: "1000", name: "Cash", categoryId: 1)
+client.accounts.create(number: "1000", name: "Cash", category_id: 1)
 client.persons.list
 client.orders.list
 ```
@@ -157,7 +159,7 @@ CashCtrl::Account::Category.tree(id: 4)
 
 ```ruby
 CashCtrl::Account::Bank.list
-CashCtrl::Account::Bank.create(name: "Main Bank", accountId: 1)
+CashCtrl::Account::Bank.create(name: "Main Bank", account_id: 1)
 ```
 
 **Cost centers:**
@@ -172,7 +174,7 @@ CashCtrl::Account::CostCenter.balance(id: 1)
 ```ruby
 CashCtrl::Person.list
 CashCtrl::Person.read(id: 1)
-CashCtrl::Person.create(firstName: "John", lastName: "Doe", isCustomer: true)
+CashCtrl::Person.create(first_name: "John", last_name: "Doe", is_customer: true)
 CashCtrl::Person.categorize(ids: [1, 2], target: 5)
 ```
 
@@ -206,9 +208,9 @@ CashCtrl::Person::Title.list
 CashCtrl::Order.list
 CashCtrl::Order.read(id: 1)
 CashCtrl::Order.create(
-  associateId: 1,
-  categoryId: 1,
-  items: [{ accountId: 100, name: "Service", unitPrice: 100 }].to_json
+  associate_id: 1,
+  category_id: 1,
+  items: [{ accountId: 100, name: "Service", unitPrice: 100 }]
 )
 CashCtrl::Order.update_status(ids: [1, 2], status_id: 16)
 CashCtrl::Order.continue(ids: [1], category_id: 4, date: "2028-01-01")
@@ -255,10 +257,10 @@ CashCtrl::Journal.read(id: 1)
 
 ```ruby
 CashCtrl::Journal.create(
-  debitId: 1,
-  creditId: 2,
+  debit_id: 1,
+  credit_id: 2,
   amount: 100.00,
-  dateAdded: "2024-01-15",
+  date_added: "2024-01-15",
   title: "Payment received"
 )
 ```
@@ -270,7 +272,7 @@ CashCtrl::Journal.create(
   debit: "1000",
   credit: "2000",
   amount: 100.00,
-  dateAdded: "2024-01-15",
+  date_added: "2024-01-15",
   title: "Payment received"
 )
 ```
@@ -285,7 +287,7 @@ CashCtrl::Journal.create(
   debit: cash_account,
   credit: bank_account,
   amount: 500.00,
-  dateAdded: "2024-01-15",
+  date_added: "2024-01-15",
   title: "Cash deposit"
 )
 ```
@@ -323,7 +325,7 @@ CashCtrl::FiscalPeriod.complete_months(id: 1, months: ["2028-01", "2028-02"])
 
 ```ruby
 period = CashCtrl::FiscalPeriod.current
-journals = CashCtrl::Journal.list(fiscalPeriodId: period.id)
+journals = CashCtrl::Journal.list(fiscal_period_id: period.id)
 ```
 
 #### Reports
@@ -358,7 +360,7 @@ The report methods take `start_date`, `end_date`, `fiscal_period`, `language` an
 
 ```ruby
 CashCtrl::Resources::Inventory::Article.list
-CashCtrl::Resources::Inventory::Article.create(name: "Product", unitPrice: 50.00)
+CashCtrl::Resources::Inventory::Article.create(name: "Product", sales_price: 50.00)
 ```
 
 **Fixed assets:**

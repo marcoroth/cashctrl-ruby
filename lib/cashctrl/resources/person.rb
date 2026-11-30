@@ -17,7 +17,7 @@ module CashCtrl
       end
 
       def list_vcf(**params)
-        client.get_raw("#{api_path}/list.vcf", params)
+        client.get_raw("#{api_path}/list.vcf", api_params(**params))
       end
     end
   end
