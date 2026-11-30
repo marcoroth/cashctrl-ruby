@@ -6,34 +6,32 @@ module CashCtrl
       api_path "order"
       model_class Models::Order
 
-      class << self
-        def update_status(...)
-          new(client).update_status(...)
-        end
+      def self.update_status(...)
+        new(client).update_status(...)
+      end
 
-        def update_recurrence(...)
-          new(client).update_recurrence(...)
-        end
+      def self.update_recurrence(...)
+        new(client).update_recurrence(...)
+      end
 
-        def continue(...)
-          new(client).continue(...)
-        end
+      def self.continue(...)
+        new(client).continue(...)
+      end
 
-        def dossier(id:)
-          new(client).dossier(id: id)
-        end
+      def self.dossier(id:)
+        new(client).dossier(id: id)
+      end
 
-        def dossier_add(...)
-          new(client).dossier_add(...)
-        end
+      def self.dossier_add(...)
+        new(client).dossier_add(...)
+      end
 
-        def dossier_remove(...)
-          new(client).dossier_remove(...)
-        end
+      def self.dossier_remove(...)
+        new(client).dossier_remove(...)
+      end
 
-        def update_attachments(...)
-          new(client).update_attachments(...)
-        end
+      def self.update_attachments(...)
+        new(client).update_attachments(...)
       end
 
       def update_status(ids:, status_id:)

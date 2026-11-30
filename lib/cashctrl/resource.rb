@@ -6,37 +6,35 @@ require "json"
 
 module CashCtrl
   class Resource
-    class << self
-      def attribute(name, type: :string, readonly: false)
-        attributes[name.to_sym] = { type: type, readonly: readonly }
+    def self.attribute(name, type: :string, readonly: false)
+      attributes[name.to_sym] = { type: type, readonly: readonly }
 
-        define_method(name) do
-          @attributes[name.to_sym]
-        end
-
-        return if readonly
-
-        define_method("#{name}=") do |value|
-          @attributes[name.to_sym] = value
-        end
+      define_method(name) do
+        @attributes[name.to_sym]
       end
 
-      def attributes
-        @attributes ||= {}
+      return if readonly
+
+      define_method("#{name}=") do |value|
+        @attributes[name.to_sym] = value
       end
+    end
 
-      def inherited(subclass)
-        super
+    def self.attributes
+      @attributes ||= {}
+    end
 
-        subclass.instance_variable_set(:@attributes, attributes.dup)
-      end
+    def self.inherited(subclass)
+      super
 
-      def from_response(response)
-        return nil if response.nil?
+      subclass.instance_variable_set(:@attributes, attributes.dup)
+    end
 
-        data = response.is_a?(Hash) && response.key?("data") ? response["data"] : response
-        new(data)
-      end
+    def self.from_response(response)
+      return nil if response.nil?
+
+      data = response.is_a?(Hash) && response.key?("data") ? response["data"] : response
+      new(data)
     end
 
     attribute :id, type: :integer, readonly: true

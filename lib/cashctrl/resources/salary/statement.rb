@@ -7,26 +7,24 @@ module CashCtrl
         api_path "salary/statement"
         model_class Models::SalaryStatement
 
-        class << self
-          def update_multiple(...)
-            new(client).update_multiple(...)
-          end
+        def self.update_multiple(...)
+          new(client).update_multiple(...)
+        end
 
-          def update_status(...)
-            new(client).update_status(...)
-          end
+        def self.update_status(...)
+          new(client).update_status(...)
+        end
 
-          def update_recurrence(...)
-            new(client).update_recurrence(...)
-          end
+        def self.update_recurrence(...)
+          new(client).update_recurrence(...)
+        end
 
-          def calculate(...)
-            new(client).calculate(...)
-          end
+        def self.calculate(...)
+          new(client).calculate(...)
+        end
 
-          def update_attachments(...)
-            new(client).update_attachments(...)
-          end
+        def self.update_attachments(...)
+          new(client).update_attachments(...)
         end
 
         def update_multiple(ids:, **params)

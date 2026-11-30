@@ -7,10 +7,8 @@ module CashCtrl
         api_path "account/category"
         model_class Models::Category
 
-        class << self
-          def tree(...)
-            new(client).tree(...)
-          end
+        def self.tree(...)
+          new(client).tree(...)
         end
 
         def tree(id: nil)

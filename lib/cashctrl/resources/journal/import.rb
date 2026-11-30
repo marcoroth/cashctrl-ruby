@@ -7,10 +7,8 @@ module CashCtrl
         api_path "journal/import"
         model_class Models::JournalImport
 
-        class << self
-          def execute(id:)
-            client.post("#{api_path}/execute.json", id: id)
-          end
+        def self.execute(id:)
+          client.post("#{api_path}/execute.json", id: id)
         end
 
         def execute(id:)

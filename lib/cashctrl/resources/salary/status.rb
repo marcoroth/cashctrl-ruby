@@ -7,10 +7,8 @@ module CashCtrl
         api_path "salary/status"
         model_class Models::SalaryStatus
 
-        class << self
-          def reorder(...)
-            new(client).reorder(...)
-          end
+        def self.reorder(...)
+          new(client).reorder(...)
         end
 
         def reorder(ids:, target:, before: nil)
