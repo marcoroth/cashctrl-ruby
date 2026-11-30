@@ -302,7 +302,9 @@ CashCtrl::FiscalPeriod.current
 CashCtrl::FiscalPeriod.result(id: 1)
 CashCtrl::FiscalPeriod.switch(id: 2)
 CashCtrl::FiscalPeriod.complete(id: 1)
-CashCtrl::FiscalPeriod.book_depreciations(id: 1)
+CashCtrl::FiscalPeriod.book_depreciations(id: 1, depreciation: [40, 41])
+CashCtrl::FiscalPeriod.book_exchangediff(id: 1, exchange_diff: [{ accountId: 12, currencyRate: 0.95 }])
+CashCtrl::FiscalPeriod.complete_months(id: 1, months: ["2028-01", "2028-02"])
 ```
 
 **Get journals for the current fiscal period**
