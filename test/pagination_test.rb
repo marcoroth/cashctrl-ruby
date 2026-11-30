@@ -28,16 +28,15 @@ class PaginationTest < Minitest::Spec
                .with(query: hash_including("start" => "100", "limit" => "100"))
                .to_return(json_response("data" => accounts(101..150), "total" => 150))
 
-      result = CashCtrl::Account.all
+      result = CashCtrl::Account.all.to_a
 
       assert_requested first
       assert_requested second
       assert_equal 150, result.size
-      assert_equal 150, result.total
       assert_equal 150, result.last.id
     end
 
-    it "uses limit as the page size" do
+    it "uses batch_size as the page size" do
       stub_request(:get, "https://testorg.cashctrl.com/api/v1/account/list.json")
         .with(query: hash_including("start" => "0", "limit" => "2"))
         .to_return(json_response("data" => accounts(1..2), "total" => 3))
@@ -45,7 +44,7 @@ class PaginationTest < Minitest::Spec
         .with(query: hash_including("start" => "2", "limit" => "2"))
         .to_return(json_response("data" => accounts(3..3), "total" => 3))
 
-      assert_equal [1, 2, 3], CashCtrl::Account.all(limit: 2).map(&:id)
+      assert_equal [1, 2, 3], CashCtrl::Account.find_each(batch_size: 2).map(&:id)
     end
 
     it "stops after one page when the response has no total" do

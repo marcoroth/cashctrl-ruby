@@ -8,6 +8,7 @@ require_relative "cashctrl/client"
 require_relative "cashctrl/localized_string"
 require_relative "cashctrl/resource"
 require_relative "cashctrl/collection"
+require_relative "cashctrl/relation"
 require_relative "cashctrl/models/loader"
 
 require_relative "cashctrl/resources/base"

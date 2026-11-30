@@ -7,6 +7,7 @@ module CashCtrl
 
       api_path "order"
       model_class Models::Order
+      list_params :type
 
       def update_status(ids:, status_id:)
         client.post("#{api_path}/update_status.json", ids: csv(ids), statusId: status_id)

@@ -64,10 +64,10 @@ The gem supports two usage patterns:
 CashCtrl::Account.list
 ```
 
-**Read a specific account:**
+**Find a specific account:**
 
 ```ruby
-CashCtrl::Account.read(id: 1)
+CashCtrl::Account.find(1)
 ```
 
 **Create an account:**
@@ -106,7 +106,7 @@ Attributes and filters can be passed in snake_case. They are converted to CashCt
 client = CashCtrl::Client.new(org: "myorg", api_key: "key")
 
 client.accounts.list
-client.accounts.read(id: 1)
+client.accounts.find(1)
 client.accounts.create(number: "1000", name: "Cash", category_id: 1)
 client.people.list
 client.orders.list
@@ -115,21 +115,49 @@ client.salary_statements.list
 
 Every resource has an accessor named after its constant: `CashCtrl::Account::CostCenter` is `client.account_cost_centers`, `CashCtrl::Inventory::Article` is `client.inventory_articles`, `CashCtrl::Person` is `client.people`. The full list is in `CashCtrl::Client::RESOURCES`.
 
-#### Convenience Methods
+#### Querying
 
-All resources support these shortcuts and aliases:
+`all`, `where`, `order`, `limit` and `offset` return a lazy, chainable `CashCtrl::Relation`. Nothing is requested until you enumerate it, and `all` fetches every page.
 
 ```ruby
-CashCtrl::Account.all            # every page of .list
-CashCtrl::Account.find(1)        # alias for .read(id: 1)
-
-CashCtrl::Account.first          # alias for .list.first
-CashCtrl::Account.last           # alias for .list.last
-
-client.accounts.all
-client.accounts.find(1)
-client.orders.first
+CashCtrl::Journal.all
+CashCtrl::Journal.where(fiscal_period_id: 3).order(date_added: :desc).limit(20)
+CashCtrl::Person.where(last_name: "Lovelace").where(category_id: 3).order(:first_name)
+CashCtrl::Person.offset(100).limit(50).to_a
 ```
+
+`where` sends list parameters like `query`, `category_id`, `fiscal_period_id`, `only_active` and `columns` (and `type` for orders and order categories) as they are. Every other condition becomes an equality filter in CashCtrl's filter JSON. Pass `filter:` with a hash for more equality filters or with an array of raw CashCtrl filters:
+
+```ruby
+CashCtrl::Person.where(filter: [{ comparison: "like", field: "firstName", value: "Ad" }])
+```
+
+**Finding records:**
+
+```ruby
+CashCtrl::Account.find(1)          # raises CashCtrl::NotFoundError when missing
+CashCtrl::Account.find(1, 2, 3)    # => [account, account, account]
+CashCtrl::Person.find_by(last_name: "Lovelace")
+CashCtrl::Person.find_by!(last_name: "Lovelace")
+```
+
+**Calculations and batches:**
+
+```ruby
+CashCtrl::Account.first
+CashCtrl::Account.first(5)
+CashCtrl::Account.last
+CashCtrl::Journal.where(fiscal_period_id: 3).count # uses the total from list.json
+CashCtrl::Person.exists?(last_name: "Lovelace")
+CashCtrl::Account.pluck(:number, :name)
+
+CashCtrl::Journal.find_each(batch_size: 200) { |entry| puts entry.title }
+CashCtrl::Journal.in_batches(of: 200) { |entries| puts entries.size }
+```
+
+The same methods work on client accessors: `client.accounts.where(category_id: 1).first`.
+
+`list` still sends a single `list.json` request and returns a `CashCtrl::Collection` with `total`, `summary` and `properties`.
 
 ### Core Resources
 
@@ -139,13 +167,6 @@ client.orders.first
 
 ```ruby
 CashCtrl::Account.list
-```
-
-**Get first or last account:**
-
-```ruby
-CashCtrl::Account.first
-CashCtrl::Account.last
 ```
 
 **Find account by number:**
@@ -186,7 +207,7 @@ CashCtrl::Account::CostCenter.balance(id: 1)
 
 ```ruby
 CashCtrl::Person.list
-CashCtrl::Person.read(id: 1)
+CashCtrl::Person.find(1)
 CashCtrl::Person.create(first_name: "John", last_name: "Doe", is_customer: true)
 CashCtrl::Person.categorize(ids: [1, 2], target: 5)
 ```
@@ -219,7 +240,7 @@ CashCtrl::Person::Title.list
 
 ```ruby
 CashCtrl::Order.list
-CashCtrl::Order.read(id: 1)
+CashCtrl::Order.find(1)
 CashCtrl::Order.create(
   associate_id: 1,
   category_id: 1,
@@ -235,7 +256,7 @@ CashCtrl::Order.update_attachments(id: 1, file_ids: [5, 6])
 **Order documents (PDF generation):**
 
 ```ruby
-CashCtrl::Order::Document.read(id: 1)
+CashCtrl::Order::Document.find(1)
 CashCtrl::Order::Document.read_pdf(ids: [1, 2])
 CashCtrl::Order::Document.read_zip(ids: [1, 2])
 CashCtrl::Order::Document.mail(
@@ -263,7 +284,7 @@ CashCtrl::Order::Category.list
 
 ```ruby
 CashCtrl::Journal.list
-CashCtrl::Journal.read(id: 1)
+CashCtrl::Journal.find(1)
 ```
 
 **Create with account IDs:**
@@ -309,7 +330,7 @@ CashCtrl::Journal.create(
 
 ```ruby
 CashCtrl::Currency.list
-CashCtrl::Currency.read(id: 1)
+CashCtrl::Currency.find(1)
 CashCtrl::Currency.exchange_rate(from: "CHF", to: "EUR", date: "2024-01-15")
 ```
 
@@ -317,7 +338,7 @@ CashCtrl::Currency.exchange_rate(from: "CHF", to: "EUR", date: "2024-01-15")
 
 ```ruby
 CashCtrl::Tax.list
-CashCtrl::Tax.read(id: 1)
+CashCtrl::Tax.find(1)
 CashCtrl::Tax.create(name: "VAT 8.1%", percentage: 8.1)
 ```
 
@@ -338,7 +359,7 @@ CashCtrl::FiscalPeriod.complete_months(id: 1, months: ["2028-01", "2028-02"])
 
 ```ruby
 period = CashCtrl::FiscalPeriod.current
-journals = CashCtrl::Journal.list(fiscal_period_id: period.id)
+journals = CashCtrl::Journal.where(fiscal_period_id: period.id)
 ```
 
 #### Reports
@@ -350,7 +371,7 @@ CashCtrl::Report.tree
 **Report collections:**
 
 ```ruby
-CashCtrl::Report::Collection.read(id: 1)
+CashCtrl::Report::Collection.find(1)
 CashCtrl::Report::Collection.meta(id: 1, fiscal_period: 25)
 CashCtrl::Report::Collection.download_pdf(id: 1, start_date: "2028-01-01", end_date: "2028-06-30")
 CashCtrl::Report::Collection.download_annual_report(fiscal_period_id: 25)
@@ -359,7 +380,7 @@ CashCtrl::Report::Collection.download_annual_report(fiscal_period_id: 25)
 **Report elements:**
 
 ```ruby
-CashCtrl::Report::Element.read(id: 1)
+CashCtrl::Report::Element.find(1)
 CashCtrl::Report::Element.data(id: 1, fiscal_period: 25)
 CashCtrl::Report::Element.download_xlsx(id: 1)
 CashCtrl::Report::Element.download_xml(id: 1)
@@ -455,7 +476,7 @@ account.number
 **Read also returns typed models:**
 
 ```ruby
-account = CashCtrl::Account.read(id: 1)
+account = CashCtrl::Account.find(1)
 account.class
 ```
 
@@ -466,7 +487,7 @@ Fields are automatically converted to appropriate Ruby types.
 **DateTime fields:**
 
 ```ruby
-account = CashCtrl::Account.read(id: 1)
+account = CashCtrl::Account.find(1)
 account.created
 account.last_updated
 ```
@@ -487,7 +508,7 @@ account.is_inactive
 **Date fields:**
 
 ```ruby
-person = CashCtrl::Person.read(id: 1)
+person = CashCtrl::Person.find(1)
 person.date_birth
 ```
 
@@ -496,7 +517,7 @@ person.date_birth
 The original record data is always available, and records returned from `create`, `update` and `save` also keep the raw API response:
 
 ```ruby
-account = CashCtrl::Account.read(id: 1)
+account = CashCtrl::Account.find(1)
 account.raw_data # => { "id" => 1, "number" => "1000", ... }
 
 account = CashCtrl::Account.create(number: "1000", name: "Cash", category_id: 1)
@@ -580,7 +601,7 @@ CashCtrl returns multi-language strings in XML format. These are automatically p
 **Localized fields return LocalizedString objects:**
 
 ```ruby
-account = CashCtrl::Account.read(id: 1)
+account = CashCtrl::Account.find(1)
 account.category_display.class
 ```
 
@@ -624,7 +645,7 @@ client.accounts.list_pdf
 
 ```ruby
 begin
-  CashCtrl::Account.read(id: 999999)
+  CashCtrl::Account.find(999999)
 rescue CashCtrl::AuthenticationError => e
   puts "Invalid API key"
 rescue CashCtrl::NotFoundError => e
