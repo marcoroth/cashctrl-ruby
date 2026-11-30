@@ -7,26 +7,6 @@ module CashCtrl
         api_path "salary/payment"
         model_class Models::SalaryPayment
 
-        def self.list
-          raise NotImplementedError, "Salary::Payment does not support list"
-        end
-
-        def self.read(id:)
-          raise NotImplementedError, "Salary::Payment does not support read"
-        end
-
-        def self.update(id:, **params)
-          raise NotImplementedError, "Salary::Payment does not support update"
-        end
-
-        def self.delete(ids:)
-          raise NotImplementedError, "Salary::Payment does not support delete"
-        end
-
-        def self.download(...)
-          new(client).download(...)
-        end
-
         def list
           raise NotImplementedError, "Salary::Payment does not support list"
         end

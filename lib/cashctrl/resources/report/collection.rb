@@ -7,34 +7,6 @@ module CashCtrl
         api_path "report/collection"
         model_class Models::ReportCollection
 
-        def self.list
-          raise NotImplementedError, "Report::Collection does not support list"
-        end
-
-        def self.meta(...)
-          new(client).meta(...)
-        end
-
-        def self.download_pdf(...)
-          new(client).download_pdf(...)
-        end
-
-        def self.download_csv(...)
-          new(client).download_csv(...)
-        end
-
-        def self.download_xlsx(...)
-          new(client).download_xlsx(...)
-        end
-
-        def self.download_annual_report(...)
-          new(client).download_annual_report(...)
-        end
-
-        def self.reorder(...)
-          new(client).reorder(...)
-        end
-
         def list
           raise NotImplementedError, "Report::Collection does not support list"
         end

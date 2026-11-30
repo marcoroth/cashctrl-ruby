@@ -8,10 +8,6 @@ module CashCtrl
           api_path "inventory/article/category"
           model_class Models::Category
 
-          def self.tree(...)
-            new(client).tree(...)
-          end
-
           def tree(id: nil)
             client.get("#{api_path}/tree.json", api_params(id: id))
           end

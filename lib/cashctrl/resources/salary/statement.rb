@@ -7,26 +7,6 @@ module CashCtrl
         api_path "salary/statement"
         model_class Models::SalaryStatement
 
-        def self.update_multiple(...)
-          new(client).update_multiple(...)
-        end
-
-        def self.update_status(...)
-          new(client).update_status(...)
-        end
-
-        def self.update_recurrence(...)
-          new(client).update_recurrence(...)
-        end
-
-        def self.calculate(...)
-          new(client).calculate(...)
-        end
-
-        def self.update_attachments(...)
-          new(client).update_attachments(...)
-        end
-
         def update_multiple(ids:, **params)
           client.post("#{api_path}/update_multiple.json", api_params(ids: csv(ids), **params))
         end

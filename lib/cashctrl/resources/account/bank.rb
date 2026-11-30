@@ -7,11 +7,6 @@ module CashCtrl
         api_path "account/bank"
         model_class Models::Bank
 
-        def self.update_attachments(id:, file_ids:)
-          file_ids_param = Array(file_ids).join(",")
-          client.post("#{api_path}/update_attachments.json", id: id, fileIds: file_ids_param)
-        end
-
         def update_attachments(id:, file_ids:)
           file_ids_param = Array(file_ids).join(",")
           client.post("#{api_path}/update_attachments.json", id: id, fileIds: file_ids_param)
