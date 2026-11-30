@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require "stringio"
+require "tmpdir"
 
 class CashctrlFileTest < Minitest::Spec
   before do
@@ -41,18 +43,86 @@ class CashctrlFileTest < Minitest::Spec
     end
 
     it "prepares file upload" do
-      stub_cashctrl_request(:post, "file/prepare.json",
-        response_body: {
-          "success" => true,
-          "insertId" => 100,
-          "uploadUrl" => "https://example.com/upload",
-        }
-      )
+      stub = stub_request(:post, "https://testorg.cashctrl.com/api/v1/file/prepare.json")
+             .with(body: hash_including("files" => '[{"name":"document.pdf","mimeType":"application/pdf"}]'))
+             .to_return(
+               status: 200,
+               body: { "success" => true, "data" => [{ "fileId" => 100, "writeUrl" => "https://storage.example.com/w" }] }.to_json,
+               headers: { "Content-Type" => "application/json" }
+             )
 
       result = Cashctrl::Resources::CashctrlFile.prepare(mime_type: "application/pdf", name: "document.pdf")
 
-      assert result["success"]
-      assert_equal 100, result["insertId"]
+      assert_requested stub
+      assert_equal 100, result["data"].first["fileId"]
+    end
+
+    it "prepares multiple files and detects mime types" do
+      stub = stub_request(:post, "https://testorg.cashctrl.com/api/v1/file/prepare.json")
+             .with(body: hash_including(
+               "files" => '[{"name":"a.pdf","mimeType":"application/pdf","categoryId":3},{"name":"b.png","mimeType":"image/png"}]'
+             )
+                  )
+             .to_return(status: 200, body: { "success" => true, "data" => [] }.to_json,
+               headers: { "Content-Type" => "application/json" }
+             )
+
+      Cashctrl::Resources::CashctrlFile.prepare(files: [{ name: "a.pdf", category_id: 3 }, { name: "b.png" }])
+
+      assert_requested stub
+    end
+
+    it "uploads a file with prepare, put and persist" do
+      prepare = stub_request(:post, "https://testorg.cashctrl.com/api/v1/file/prepare.json")
+                .with(body: hash_including("files" => '[{"name":"receipt.pdf","mimeType":"application/pdf","size":8}]'))
+                .to_return(
+                  status: 200,
+                  body: { "success" => true, "data" => [{ "fileId" => 42, "writeUrl" => "https://storage.example.com/w" }] }.to_json,
+                  headers: { "Content-Type" => "application/json" }
+                )
+      put = stub_request(:put, "https://storage.example.com/w")
+            .with(body: "%PDF-1.4", headers: { "Content-Type" => "application/pdf" })
+            .to_return(status: 200)
+      persist = stub_request(:post, "https://testorg.cashctrl.com/api/v1/file/persist.json")
+                .with(body: hash_including("ids" => "42"))
+                .to_return(status: 200, body: { "success" => true }.to_json,
+                  headers: { "Content-Type" => "application/json" }
+                )
+
+      file_id = Cashctrl::Resources::CashctrlFile.upload(StringIO.new("%PDF-1.4"), name: "receipt.pdf")
+
+      assert_equal 42, file_id
+      assert_requested prepare
+      assert_requested put
+      assert_requested persist
+    end
+
+    it "uploads a file from a path without persisting" do
+      Dir.mktmpdir do |dir|
+        path = ::File.join(dir, "scan.png")
+        ::File.binwrite(path, "PNG")
+
+        stub_request(:post, "https://testorg.cashctrl.com/api/v1/file/prepare.json")
+          .with(body: hash_including("files" => '[{"name":"scan.png","mimeType":"image/png","size":3}]'))
+          .to_return(
+            status: 200,
+            body: { "success" => true, "data" => [{ "fileId" => 7, "writeUrl" => "https://storage.example.com/w" }] }.to_json,
+            headers: { "Content-Type" => "application/json" }
+          )
+        stub_request(:put, "https://storage.example.com/w").with(body: "PNG").to_return(status: 200)
+
+        assert_equal 7, Cashctrl::Resources::CashctrlFile.upload(path, persist: false)
+        assert_not_requested :post, "https://testorg.cashctrl.com/api/v1/file/persist.json"
+      end
+    end
+
+    it "follows the redirect when getting file content" do
+      stub_request(:get, %r{https://testorg\.cashctrl\.com/api/v1/file/get}).to_return(
+        status: 302, headers: { "Location" => "https://storage.example.com/file.pdf" }
+      )
+      stub_request(:get, "https://storage.example.com/file.pdf").to_return(status: 200, body: "%PDF-1.4")
+
+      assert_equal "%PDF-1.4", Cashctrl::Resources::CashctrlFile.get(id: 1)
     end
 
     it "persists files" do
