@@ -25,6 +25,22 @@ module CashCtrl
         CashCtrl.client
       end
 
+      def self.list_params(*names)
+        @list_params = own_list_params + names.map { |name| camelize_key(name).to_sym } if names.any?
+        inherited = superclass.respond_to?(:list_params) ? superclass.list_params : []
+        inherited + own_list_params
+      end
+
+      def self.own_list_params
+        @list_params || []
+      end
+
+      def self.camelize_key(key)
+        key.to_s.gsub(/_([a-z])/) { Regexp.last_match(1).upcase }
+      end
+
+      list_params :query, :category_id, :fiscal_period_id, :only_active, :columns
+
       def self.with_client(client)
         resource = allocate
         resource.send(:initialize, client)
@@ -68,35 +84,44 @@ module CashCtrl
         Collection.from_response(response, resource_class: model_class, resource: self)
       end
 
-      def all(**params)
-        return list(**params) unless method(:list).owner == Base
+      def all
+        Relation.new(self)
+      end
 
-        page_size = params.fetch(:limit, PAGE_SIZE)
-        start = params.fetch(:start, 0)
-        data = []
-        response = nil
-
-        loop do
-          response = client.get("#{api_path}/list.json", api_params(**params, start: start, limit: page_size))
-          page = response["data"] || []
-          data.concat(page)
-          start += page.size
-
-          break if page.size < page_size || data.size >= response["total"].to_i
+      [
+        :where, :order, :limit, :offset, :first, :last, :count, :exists?, :pluck,
+        :find_by, :find_by!, :find_each, :in_batches, :find_in_batches
+      ].each do |method_name|
+        define_method(method_name) do |*args, **kwargs, &block|
+          all.public_send(method_name, *args, **kwargs, &block)
         end
+      end
 
-        Collection.from_response(
-          response.merge("data" => data, "total" => data.size), resource_class: model_class, resource: self
-        )
+      def pageable?
+        method(:list).owner == Base
+      end
+
+      def list_param?(key)
+        self.class.list_params.include?(self.class.camelize_key(key).to_sym)
       end
 
       def read(id:)
         response = client.get("#{api_path}/read.json", id: id)
+        raise NotFoundError, "#{self.class.name} #{id} not found" unless response.is_a?(Hash) && response["data"]
+
         model_class.from_response(response, resource: self)
+      rescue ValidationError => e
+        raise unless e.errors.empty?
+
+        raise NotFoundError.new(e.message, response: e.response)
       end
 
-      def find(id)
-        read(id: id)
+      def find(*ids)
+        many = ids.first.is_a?(Array) || ids.size > 1
+        ids = ids.flatten
+        raise ArgumentError, "find needs at least one id" if ids.empty?
+
+        many ? ids.map { |id| read(id: id) } : read(id: ids.first)
       end
 
       def create(...)
@@ -140,14 +165,6 @@ module CashCtrl
         end
       end
 
-      def first
-        list.first
-      end
-
-      def last
-        list.last
-      end
-
       def list_csv(**params)
         client.get_raw("#{api_path}/list.csv", api_params(**params))
       end
@@ -175,7 +192,7 @@ module CashCtrl
       end
 
       def camelize_keys(params)
-        params.transform_keys { |key| key.to_s.gsub(/_([a-z])/) { Regexp.last_match(1).upcase } }
+        params.transform_keys { |key| self.class.camelize_key(key) }
       end
 
       def csv(values)

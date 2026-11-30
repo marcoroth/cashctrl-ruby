@@ -6,6 +6,7 @@ module CashCtrl
       class Category < Base
         api_path "order/category"
         model_class Models::Category
+        list_params :type
 
         def read_status(id:)
           client.get("#{api_path}/read_status.json", id: id)

@@ -73,7 +73,7 @@ class SnakeCaseTest < Minitest::Spec
       response_body: { "data" => [], "total" => 0 }
     )
 
-    CashCtrl::Journal.all(fiscal_period_id: 2)
+    CashCtrl::Journal.where(fiscal_period_id: 2).to_a
 
     assert_requested stub
   end
