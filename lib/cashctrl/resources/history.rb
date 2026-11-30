@@ -10,11 +10,11 @@ module CashCtrl
         raise NotImplementedError, "History does not support create"
       end
 
-      def update(id:, **params)
+      def update(*, **)
         raise NotImplementedError, "History does not support update"
       end
 
-      def delete(ids:)
+      def delete(*)
         raise NotImplementedError, "History does not support delete"
       end
 

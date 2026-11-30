@@ -30,9 +30,11 @@ class ReportTest < Minitest::Spec
 
       tree = CashCtrl::Report.tree
 
-      assert_equal 1, tree["data"].count
-      assert_equal "Financial Reports", tree["data"].first["name"]
-      assert_equal 2, tree["data"].first["children"].count
+      assert_equal 1, tree.count
+      assert_instance_of CashCtrl::Models::Report, tree.first
+      assert_equal "Financial Reports", tree.first.name
+      assert_equal 2, tree.first.children.count
+      assert_instance_of CashCtrl::Models::Report, tree.first.children.first
     end
 
     it "raises NotImplementedError for list" do
@@ -55,13 +57,13 @@ class ReportTest < Minitest::Spec
 
     it "raises NotImplementedError for update" do
       assert_raises(NotImplementedError) do
-        CashCtrl::Report.update(id: 1, name: "Test")
+        CashCtrl::Report.update(1, name: "Test")
       end
     end
 
     it "raises NotImplementedError for delete" do
       assert_raises(NotImplementedError) do
-        CashCtrl::Report.delete(ids: [1])
+        CashCtrl::Report.delete(1)
       end
     end
   end

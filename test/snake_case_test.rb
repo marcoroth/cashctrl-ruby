@@ -34,7 +34,7 @@ class SnakeCaseTest < Minitest::Spec
       body: { "id" => "5", "firstName" => "Ada", "lastName" => "Lovelace", "categoryId" => "3" }
     )
 
-    CashCtrl::Person.update(id: 5, first_name: "Ada", last_name: "Lovelace", category_id: 3)
+    CashCtrl::Person.update(5, first_name: "Ada", last_name: "Lovelace", category_id: 3)
 
     assert_requested stub
   end

@@ -170,7 +170,7 @@ class FileResourceTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = CashCtrl::File.delete(ids: [1])
+      result = CashCtrl::File.delete(1)
 
       assert result["success"]
     end

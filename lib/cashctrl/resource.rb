@@ -101,6 +101,10 @@ module CashCtrl
       @errors ||= Errors.new
     end
 
+    def children
+      @children ||= Array(@extra_attributes[:children]).map { |child| self.class.new(child, resource: resource) }
+    end
+
     def new_record?
       id.nil?
     end
@@ -144,7 +148,7 @@ module CashCtrl
 
     def destroy
       errors.clear
-      @response = bound_resource.delete(ids: id)
+      @response = bound_resource.delete(id)
       @destroyed = true
       self
     rescue ValidationError => e
@@ -236,6 +240,7 @@ module CashCtrl
     private
 
     def load_attributes(attributes)
+      @children = nil
       @raw_data = attributes.dup.freeze
       @attributes = {}
       @changes = {}

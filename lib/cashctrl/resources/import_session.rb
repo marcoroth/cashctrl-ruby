@@ -11,11 +11,11 @@ module CashCtrl
         raise NotImplementedError, "#{self.class.name} does not support read"
       end
 
-      def update(id:, **params)
+      def update(*, **)
         raise NotImplementedError, "#{self.class.name} does not support update"
       end
 
-      def delete(ids:)
+      def delete(*)
         raise NotImplementedError, "#{self.class.name} does not support delete"
       end
 

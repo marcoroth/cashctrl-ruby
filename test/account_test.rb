@@ -97,7 +97,9 @@ class AccountTest < Minitest::Spec
 
       tree = CashCtrl::Account::Category.tree
 
-      assert_equal 1, tree["data"].count
+      assert_equal 1, tree.count
+      assert_instance_of CashCtrl::Models::Category, tree.first
+      assert_empty tree.first.children
     end
 
     it "gets the category tree below a parent" do
@@ -109,7 +111,7 @@ class AccountTest < Minitest::Spec
                headers: { "Content-Type" => "application/json" }
              )
 
-      CashCtrl::Account::Category.tree(id: 4)
+      CashCtrl::Account::Category.tree(4)
 
       assert_requested stub
     end

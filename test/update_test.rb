@@ -51,7 +51,7 @@ class UpdateTest < Minitest::Spec
                   )
              .to_return(json("success" => true))
 
-    result = CashCtrl::Person.update(id: 5, last_name: "Hopper")
+    result = CashCtrl::Person.update(5, last_name: "Hopper")
 
     assert_instance_of CashCtrl::Models::Person, result
     assert_requested update
@@ -64,7 +64,7 @@ class UpdateTest < Minitest::Spec
              .with(body: hash_including("notes" => ""))
              .to_return(json("success" => true))
 
-    CashCtrl::Person.update(id: 5, notes: nil)
+    CashCtrl::Person.update(5, notes: nil)
 
     assert_requested update
   end
@@ -83,7 +83,7 @@ class UpdateTest < Minitest::Spec
                   )
              .to_return(json("success" => true))
 
-    CashCtrl::Journal.update(id: 9, title: "Split payment")
+    CashCtrl::Journal.update(9, title: "Split payment")
 
     assert_requested update
   end
@@ -106,7 +106,7 @@ class UpdateTest < Minitest::Spec
                   )
              .to_return(json("success" => true))
 
-    CashCtrl::Journal.update(id: 7, title: "Simple updated")
+    CashCtrl::Journal.update(7, title: "Simple updated")
 
     assert_requested update
   end
@@ -118,7 +118,7 @@ class UpdateTest < Minitest::Spec
              .with(body: hash_including("id" => "4", "notes" => "Thanks", "items" => items.to_json))
              .to_return(json("success" => true))
 
-    CashCtrl::Order.update(id: 4, notes: "Thanks")
+    CashCtrl::Order.update(4, notes: "Thanks")
 
     assert_requested update
   end
@@ -132,7 +132,7 @@ class UpdateTest < Minitest::Spec
              .with(body: hash_including("id" => "9", "debitId" => "22", "creditId" => "2"))
              .to_return(json("success" => true))
 
-    CashCtrl::Journal.update(id: 9, debit: "6500")
+    CashCtrl::Journal.update(9, debit: "6500")
 
     assert_requested update
   end
@@ -143,7 +143,7 @@ class UpdateTest < Minitest::Spec
       json("success" => false, "errors" => [{ "field" => "lastName", "message" => "Too long." }])
     )
 
-    result = CashCtrl::Person.update(id: 5, last_name: "x" * 300)
+    result = CashCtrl::Person.update(5, last_name: "x" * 300)
 
     assert_equal ["Too long."], result.errors[:last_name]
     assert_predicate result, :changed?
@@ -156,7 +156,7 @@ class UpdateTest < Minitest::Spec
       json("success" => false, "errors" => [{ "field" => "lastName", "message" => "Too long." }])
     )
 
-    error = assert_raises(CashCtrl::ValidationError) { CashCtrl::Person.update!(id: 5, last_name: "x" * 300) }
+    error = assert_raises(CashCtrl::ValidationError) { CashCtrl::Person.update!(5, last_name: "x" * 300) }
 
     assert_equal ["Too long."], error.record.errors[:last_name]
   end
@@ -166,7 +166,7 @@ class UpdateTest < Minitest::Spec
              .with(body: { "id" => "5", "firstName" => "Grace", "lang" => "en" })
              .to_return(json("success" => true))
 
-    result = CashCtrl::Person.replace(id: 5, first_name: "Grace")
+    result = CashCtrl::Person.replace(5, first_name: "Grace")
 
     assert result["success"]
     assert_requested update

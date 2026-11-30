@@ -18,16 +18,16 @@ module CashCtrl
         raise NotImplementedError, "Report does not support create"
       end
 
-      def update(id:, **params)
+      def update(*, **)
         raise NotImplementedError, "Report does not support update"
       end
 
-      def delete(ids:)
+      def delete(*)
         raise NotImplementedError, "Report does not support delete"
       end
 
       def tree
-        client.get("#{api_path}/tree.json")
+        tree_collection(client.get("#{api_path}/tree.json"))
       end
     end
   end

@@ -11,11 +11,11 @@ module CashCtrl
           raise NotImplementedError, "Salary::Field does not support create"
         end
 
-        def update(id:, **params)
+        def update(*, **)
           raise NotImplementedError, "Salary::Field does not support update"
         end
 
-        def delete(ids:)
+        def delete(*)
           raise NotImplementedError, "Salary::Field does not support delete"
         end
       end
