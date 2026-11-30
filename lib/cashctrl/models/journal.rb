@@ -26,6 +26,7 @@ module CashCtrl
       attribute :notes, type: :string
       attribute :reference, type: :string
       attribute :amount, type: :decimal
+      attribute :items, type: :json
       attribute :currency_id, type: :integer
       attribute :currency_rate, type: :decimal
       attribute :currency_code, type: :string, readonly: true

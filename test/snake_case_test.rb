@@ -29,6 +29,7 @@ class SnakeCaseTest < Minitest::Spec
   end
 
   it "camelizes snake_case attributes on update" do
+    stub_json(:get, "person/read.json", query: { "id" => "5" }, response_body: { "success" => true, "data" => { "id" => 5 } })
     stub = stub_json(:post, "person/update.json",
       body: { "id" => "5", "firstName" => "Ada", "lastName" => "Lovelace", "categoryId" => "3" }
     )

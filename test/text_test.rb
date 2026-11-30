@@ -54,13 +54,15 @@ class TextTest < Minitest::Spec
     end
 
     it "updates text template" do
-      stub_cashctrl_request(:post, "text/update.json",
-        response_body: { "success" => true }
-      )
+      stub_cashctrl_request(:get, "text/read.json", response_body: { "success" => true, "data" => { "id" => 1, "name" => "Greeting", "text" => "Hello" } })
+      update = stub_request(:post, "https://testorg.cashctrl.com/api/v1/text/update.json")
+               .with(body: hash_including({ "id" => "1", "text" => "Updated content" }))
+               .to_return(status: 200, body: { "success" => true }.to_json, headers: { "Content-Type" => "application/json" })
 
       result = CashCtrl::Text.update(id: 1, text: "Updated content")
 
-      assert result["success"]
+      assert_instance_of CashCtrl::Models::Text, result
+      assert_requested update
     end
 
     it "deletes text templates" do

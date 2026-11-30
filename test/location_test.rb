@@ -55,13 +55,15 @@ class LocationTest < Minitest::Spec
     end
 
     it "updates location" do
-      stub_cashctrl_request(:post, "location/update.json",
-        response_body: { "success" => true }
-      )
+      stub_cashctrl_request(:get, "location/read.json", response_body: { "success" => true, "data" => { "id" => 1, "name" => "Office" } })
+      update = stub_request(:post, "https://testorg.cashctrl.com/api/v1/location/update.json")
+               .with(body: hash_including({ "id" => "1", "name" => "Updated Office" }))
+               .to_return(status: 200, body: { "success" => true }.to_json, headers: { "Content-Type" => "application/json" })
 
       result = CashCtrl::Location.update(id: 1, name: "Updated Office")
 
-      assert result["success"]
+      assert_instance_of CashCtrl::Models::Location, result
+      assert_requested update
     end
 
     it "deletes locations" do

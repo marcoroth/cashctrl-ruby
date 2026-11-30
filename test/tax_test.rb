@@ -55,13 +55,15 @@ class TaxTest < Minitest::Spec
     end
 
     it "updates tax rate" do
-      stub_cashctrl_request(:post, "tax/update.json",
-        response_body: { "success" => true }
-      )
+      stub_cashctrl_request(:get, "tax/read.json", response_body: { "success" => true, "data" => { "id" => 1, "name" => "VAT", "percentage" => "8.1" } })
+      update = stub_request(:post, "https://testorg.cashctrl.com/api/v1/tax/update.json")
+               .with(body: hash_including({ "id" => "1", "percentage" => "8.2" }))
+               .to_return(status: 200, body: { "success" => true }.to_json, headers: { "Content-Type" => "application/json" })
 
       result = CashCtrl::Tax.update(id: 1, percentage: 8.2)
 
-      assert result["success"]
+      assert_instance_of CashCtrl::Models::Tax, result
+      assert_requested update
     end
 
     it "deletes tax rates" do

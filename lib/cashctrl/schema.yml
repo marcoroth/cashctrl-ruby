@@ -135,6 +135,7 @@ journal:
     notes: { type: string }
     reference: { type: string }
     amount: { type: decimal }
+    items: { type: json }
     currency_id: { type: integer }
     currency_rate: { type: decimal }
     currency_code: { type: string, readonly: true }

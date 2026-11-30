@@ -59,11 +59,15 @@ class ApiTest < Minitest::Spec
     end
 
     it "updates account" do
-      stub_cashctrl_request(:post, "account/update.json", response_body: { "success" => true })
+      stub_cashctrl_request(:get, "account/read.json", response_body: { "success" => true, "data" => { "id" => 1, "name" => "Cash", "number" => "1000" } })
+      update = stub_request(:post, "https://testorg.cashctrl.com/api/v1/account/update.json")
+               .with(body: hash_including({ "id" => "1", "name" => "Updated Name" }))
+               .to_return(status: 200, body: { "success" => true }.to_json, headers: { "Content-Type" => "application/json" })
 
       result = CashCtrl::Account.update(id: 1, name: "Updated Name")
 
-      assert result["success"]
+      assert_instance_of CashCtrl::Models::Account, result
+      assert_requested update
     end
 
     it "deletes accounts" do
