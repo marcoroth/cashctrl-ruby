@@ -24,9 +24,8 @@ module CashCtrl
             raise NotImplementedError, "Order::Payment does not support delete"
           end
 
-          def download(ids:)
-            ids_param = Array(ids).join(",")
-            client.get_raw("#{api_path}/download", ids: ids_param)
+          def download(...)
+            new(client).download(...)
           end
         end
 
@@ -46,9 +45,12 @@ module CashCtrl
           raise NotImplementedError, "Order::Payment does not support delete"
         end
 
-        def download(ids:)
-          ids_param = Array(ids).join(",")
-          client.get_raw("#{api_path}/download", ids: ids_param)
+        def download(order_ids:, date:, amount: nil, is_combine: nil, status_id: nil, type: nil)
+          params = api_params(
+            order_ids: csv(order_ids), date: date, amount: amount, is_combine: is_combine, status_id: status_id,
+            type: type
+          )
+          client.get_raw("#{api_path}/download", params)
         end
       end
     end

@@ -7,87 +7,71 @@ module CashCtrl
       model_class Models::Order
 
       class << self
-        def update_status(id:, status:)
-          client.post("#{api_path}/update_status.json", id: id, status: status)
+        def update_status(...)
+          new(client).update_status(...)
         end
 
-        def update_recurrence(id:, recurrence: nil, start_date: nil, end_date: nil, days_before: nil,
-                              notify_type: nil, notify_person_id: nil, notify_user_id: nil, notify_email: nil)
-          params = { id: id }
-          params[:recurrence] = recurrence if recurrence
-          params[:startDate] = start_date if start_date
-          params[:endDate] = end_date if end_date
-          params[:daysBefore] = days_before if days_before
-          params[:notifyType] = notify_type if notify_type
-          params[:notifyPersonId] = notify_person_id if notify_person_id
-          params[:notifyUserId] = notify_user_id if notify_user_id
-          params[:notifyEmail] = notify_email if notify_email
-          client.post("#{api_path}/update_recurrence.json", params)
+        def update_recurrence(...)
+          new(client).update_recurrence(...)
         end
 
-        def continue(id:)
-          client.post("#{api_path}/continue.json", id: id)
+        def continue(...)
+          new(client).continue(...)
         end
 
         def dossier(id:)
-          client.get("#{api_path}/dossier.json", id: id)
+          new(client).dossier(id: id)
         end
 
-        def dossier_add(id:, dossier_ids:)
-          dossier_ids_param = Array(dossier_ids).join(",")
-          client.post("#{api_path}/dossier_add.json", id: id, dossierIds: dossier_ids_param)
+        def dossier_add(...)
+          new(client).dossier_add(...)
         end
 
-        def dossier_remove(id:, dossier_ids:)
-          dossier_ids_param = Array(dossier_ids).join(",")
-          client.post("#{api_path}/dossier_remove.json", id: id, dossierIds: dossier_ids_param)
+        def dossier_remove(...)
+          new(client).dossier_remove(...)
         end
 
-        def update_attachments(id:, file_ids:)
-          file_ids_param = Array(file_ids).join(",")
-          client.post("#{api_path}/update_attachments.json", id: id, fileIds: file_ids_param)
+        def update_attachments(...)
+          new(client).update_attachments(...)
         end
       end
 
-      def update_status(id:, status:)
-        client.post("#{api_path}/update_status.json", id: id, status: status)
+      def update_status(ids:, status_id:)
+        client.post("#{api_path}/update_status.json", ids: csv(ids), statusId: status_id)
       end
 
       def update_recurrence(id:, recurrence: nil, start_date: nil, end_date: nil, days_before: nil,
                             notify_type: nil, notify_person_id: nil, notify_user_id: nil, notify_email: nil)
-        params = { id: id }
-        params[:recurrence] = recurrence if recurrence
-        params[:startDate] = start_date if start_date
-        params[:endDate] = end_date if end_date
-        params[:daysBefore] = days_before if days_before
-        params[:notifyType] = notify_type if notify_type
-        params[:notifyPersonId] = notify_person_id if notify_person_id
-        params[:notifyUserId] = notify_user_id if notify_user_id
-        params[:notifyEmail] = notify_email if notify_email
+        params = api_params(
+          id: id, recurrence: recurrence, start_date: start_date, end_date: end_date, days_before: days_before,
+          notify_type: notify_type, notify_person_id: notify_person_id, notify_user_id: notify_user_id,
+          notify_email: notify_email
+        )
         client.post("#{api_path}/update_recurrence.json", params)
       end
 
-      def continue(id:)
-        client.post("#{api_path}/continue.json", id: id)
+      def continue(ids:, category_id:, associate_id: nil, date: nil, notes: nil, status_id: nil)
+        params = api_params(
+          ids: csv(ids), category_id: category_id, associate_id: associate_id, date: date, notes: notes,
+          status_id: status_id
+        )
+        client.post("#{api_path}/continue.json", params)
       end
 
       def dossier(id:)
         client.get("#{api_path}/dossier.json", id: id)
       end
 
-      def dossier_add(id:, dossier_ids:)
-        dossier_ids_param = Array(dossier_ids).join(",")
-        client.post("#{api_path}/dossier_add.json", id: id, dossierIds: dossier_ids_param)
+      def dossier_add(group_id:, ids:)
+        client.post("#{api_path}/dossier_add.json", groupId: group_id, ids: csv(ids))
       end
 
-      def dossier_remove(id:, dossier_ids:)
-        dossier_ids_param = Array(dossier_ids).join(",")
-        client.post("#{api_path}/dossier_remove.json", id: id, dossierIds: dossier_ids_param)
+      def dossier_remove(group_id:, ids:)
+        client.post("#{api_path}/dossier_remove.json", groupId: group_id, ids: csv(ids))
       end
 
       def update_attachments(id:, file_ids:)
-        file_ids_param = Array(file_ids).join(",")
-        client.post("#{api_path}/update_attachments.json", id: id, fileIds: file_ids_param)
+        client.post("#{api_path}/update_attachments.json", id: id, fileIds: csv(file_ids))
       end
     end
   end

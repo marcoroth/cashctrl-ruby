@@ -165,6 +165,14 @@ module CashCtrl
 
       private
 
+      def api_params(**params)
+        params.compact.transform_keys { |key| key.to_s.gsub(/_([a-z])/) { Regexp.last_match(1).upcase } }
+      end
+
+      def csv(values)
+        Array(values).join(",")
+      end
+
       def wrap_response(response)
         return response unless response.is_a?(Hash) && response["data"]
 
