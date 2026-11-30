@@ -5,10 +5,8 @@ module CashCtrl
     class Organization < Base
       api_path "domain/current"
 
-      class << self
-        def logo
-          new(client).logo
-        end
+      def self.logo
+        new(client).logo
       end
 
       def logo

@@ -7,18 +7,16 @@ module CashCtrl
         api_path "order/document"
         model_class Models::OrderDocument
 
-        class << self
-          def read_pdf(...)
-            new(client).read_pdf(...)
-          end
+        def self.read_pdf(...)
+          new(client).read_pdf(...)
+        end
 
-          def read_zip(...)
-            new(client).read_zip(...)
-          end
+        def self.read_zip(...)
+          new(client).read_zip(...)
+        end
 
-          def mail(...)
-            new(client).mail(...)
-          end
+        def self.mail(...)
+          new(client).mail(...)
         end
 
         def read_pdf(ids:)

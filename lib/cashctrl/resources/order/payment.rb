@@ -7,26 +7,24 @@ module CashCtrl
         api_path "order/payment"
         model_class Models::OrderPayment
 
-        class << self
-          def list
-            raise NotImplementedError, "Order::Payment does not support list"
-          end
+        def self.list
+          raise NotImplementedError, "Order::Payment does not support list"
+        end
 
-          def read(id:)
-            raise NotImplementedError, "Order::Payment does not support read"
-          end
+        def self.read(id:)
+          raise NotImplementedError, "Order::Payment does not support read"
+        end
 
-          def update(id:, **params)
-            raise NotImplementedError, "Order::Payment does not support update"
-          end
+        def self.update(id:, **params)
+          raise NotImplementedError, "Order::Payment does not support update"
+        end
 
-          def delete(ids:)
-            raise NotImplementedError, "Order::Payment does not support delete"
-          end
+        def self.delete(ids:)
+          raise NotImplementedError, "Order::Payment does not support delete"
+        end
 
-          def download(...)
-            new(client).download(...)
-          end
+        def self.download(...)
+          new(client).download(...)
         end
 
         def list

@@ -7,42 +7,40 @@ module CashCtrl
         api_path "report/element"
         model_class Models::ReportElement
 
-        class << self
-          def list
-            raise NotImplementedError, "Report::Element does not support list"
-          end
+        def self.list
+          raise NotImplementedError, "Report::Element does not support list"
+        end
 
-          def data(...)
-            new(client).data(...)
-          end
+        def self.data(...)
+          new(client).data(...)
+        end
 
-          def data_html(...)
-            new(client).data_html(...)
-          end
+        def self.data_html(...)
+          new(client).data_html(...)
+        end
 
-          def meta(...)
-            new(client).meta(...)
-          end
+        def self.meta(...)
+          new(client).meta(...)
+        end
 
-          def download_pdf(...)
-            new(client).download_pdf(...)
-          end
+        def self.download_pdf(...)
+          new(client).download_pdf(...)
+        end
 
-          def download_csv(...)
-            new(client).download_csv(...)
-          end
+        def self.download_csv(...)
+          new(client).download_csv(...)
+        end
 
-          def download_xlsx(...)
-            new(client).download_xlsx(...)
-          end
+        def self.download_xlsx(...)
+          new(client).download_xlsx(...)
+        end
 
-          def download_xml(...)
-            new(client).download_xml(...)
-          end
+        def self.download_xml(...)
+          new(client).download_xml(...)
+        end
 
-          def reorder(...)
-            new(client).reorder(...)
-          end
+        def self.reorder(...)
+          new(client).reorder(...)
         end
 
         def list

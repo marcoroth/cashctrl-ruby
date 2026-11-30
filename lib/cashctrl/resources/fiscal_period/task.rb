@@ -7,14 +7,12 @@ module CashCtrl
         api_path "fiscalperiod/task"
         model_class Models::FiscalPeriodTask
 
-        class << self
-          def read(id:)
-            raise NotImplementedError, "FiscalPeriod::Task does not support read"
-          end
+        def self.read(id:)
+          raise NotImplementedError, "FiscalPeriod::Task does not support read"
+        end
 
-          def update(id:, **params)
-            raise NotImplementedError, "FiscalPeriod::Task does not support update"
-          end
+        def self.update(id:, **params)
+          raise NotImplementedError, "FiscalPeriod::Task does not support update"
         end
 
         def read(id:)

@@ -8,10 +8,8 @@ module CashCtrl
           api_path "salary/certificate/template"
           model_class Models::CertificateTemplate
 
-          class << self
-            def tree
-              client.get("#{api_path}/tree.json")
-            end
+          def self.tree
+            client.get("#{api_path}/tree.json")
           end
 
           def tree

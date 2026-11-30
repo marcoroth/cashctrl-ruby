@@ -7,10 +7,8 @@ module CashCtrl
         api_path "salary/template"
         model_class Models::SalaryTemplate
 
-        class << self
-          def tree
-            client.get("#{api_path}/tree.json")
-          end
+        def self.tree
+          client.get("#{api_path}/tree.json")
         end
 
         def tree

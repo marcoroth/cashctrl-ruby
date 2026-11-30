@@ -22,38 +22,36 @@ module CashCtrl
         ".zip" => "application/zip",
       }.freeze
 
-      class << self
-        def get(id:)
-          new(client).get(id: id)
-        end
+      def self.get(id:)
+        new(client).get(id: id)
+      end
 
-        def prepare(...)
-          new(client).prepare(...)
-        end
+      def self.prepare(...)
+        new(client).prepare(...)
+      end
 
-        def upload(...)
-          new(client).upload(...)
-        end
+      def self.upload(...)
+        new(client).upload(...)
+      end
 
-        def persist(ids:)
-          new(client).persist(ids: ids)
-        end
+      def self.persist(ids:)
+        new(client).persist(ids: ids)
+      end
 
-        def categorize(ids:, target:)
-          new(client).categorize(ids: ids, target: target)
-        end
+      def self.categorize(ids:, target:)
+        new(client).categorize(ids: ids, target: target)
+      end
 
-        def empty_archive
-          new(client).empty_archive
-        end
+      def self.empty_archive
+        new(client).empty_archive
+      end
 
-        def restore(ids:)
-          new(client).restore(ids: ids)
-        end
+      def self.restore(ids:)
+        new(client).restore(ids: ids)
+      end
 
-        def mime_type_for(name)
-          MIME_TYPES.fetch(::File.extname(name.to_s).downcase, "application/octet-stream")
-        end
+      def self.mime_type_for(name)
+        MIME_TYPES.fetch(::File.extname(name.to_s).downcase, "application/octet-stream")
       end
 
       def get(id:)

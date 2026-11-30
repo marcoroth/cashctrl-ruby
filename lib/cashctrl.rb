@@ -81,30 +81,28 @@ require_relative "cashctrl/resources/salary/template"
 require_relative "cashctrl/resources/salary/type"
 
 module CashCtrl
-  class << self
-    attr_writer :configuration
+  singleton_class.attr_writer :configuration
 
-    def configuration
-      @configuration ||= Configuration.new
-    end
+  def self.configuration
+    @configuration ||= Configuration.new
+  end
 
-    def configure
-      yield(configuration) if block_given?
-      configuration
-    end
+  def self.configure
+    yield(configuration) if block_given?
+    configuration
+  end
 
-    def client
-      @client ||= Client.new(
-        org: configuration.org,
-        api_key: configuration.api_key,
-        language: configuration.language
-      )
-    end
+  def self.client
+    @client ||= Client.new(
+      org: configuration.org,
+      api_key: configuration.api_key,
+      language: configuration.language
+    )
+  end
 
-    def reset!
-      @client = nil
-      @configuration = nil
-    end
+  def self.reset!
+    @client = nil
+    @configuration = nil
   end
 
   Account = Resources::Account

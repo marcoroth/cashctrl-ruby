@@ -7,10 +7,8 @@ module CashCtrl
         api_path "customfield/group"
         model_class Models::CustomFieldGroup
 
-        class << self
-          def reorder(...)
-            new(client).reorder(...)
-          end
+        def self.reorder(...)
+          new(client).reorder(...)
         end
 
         def reorder(ids:, target:, before: nil)

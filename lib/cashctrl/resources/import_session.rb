@@ -3,42 +3,40 @@
 module CashCtrl
   module Resources
     class ImportSession < Base
-      class << self
-        def list
-          raise NotImplementedError, "#{name} does not support list"
-        end
+      def self.list
+        raise NotImplementedError, "#{name} does not support list"
+      end
 
-        def read(id:)
-          raise NotImplementedError, "#{name} does not support read"
-        end
+      def self.read(id:)
+        raise NotImplementedError, "#{name} does not support read"
+      end
 
-        def update(id:, **params)
-          raise NotImplementedError, "#{name} does not support update"
-        end
+      def self.update(id:, **params)
+        raise NotImplementedError, "#{name} does not support update"
+      end
 
-        def delete(ids:)
-          raise NotImplementedError, "#{name} does not support delete"
-        end
+      def self.delete(ids:)
+        raise NotImplementedError, "#{name} does not support delete"
+      end
 
-        def create(...)
-          new(client).create(...)
-        end
+      def self.create(...)
+        new(client).create(...)
+      end
 
-        def mapping(...)
-          new(client).mapping(...)
-        end
+      def self.mapping(...)
+        new(client).mapping(...)
+      end
 
-        def mapping_combo
-          new(client).mapping_combo
-        end
+      def self.mapping_combo
+        new(client).mapping_combo
+      end
 
-        def preview(...)
-          new(client).preview(...)
-        end
+      def self.preview(...)
+        new(client).preview(...)
+      end
 
-        def execute(...)
-          new(client).execute(...)
-        end
+      def self.execute(...)
+        new(client).execute(...)
       end
 
       def list
