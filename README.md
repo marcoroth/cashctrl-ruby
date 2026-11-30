@@ -416,6 +416,7 @@ client.journals.update_attachments(id: 123, file_ids: [file_id])
 
 ```ruby
 CashCtrl::Journal.add_attachments(id: 123, file_ids: [file_id])
+CashCtrl::Journal.attach(123, "receipts/2026-11-invoice.pdf")
 ```
 
 ### Typed Models & Collections
@@ -487,6 +488,76 @@ The original API response is always available:
 ```ruby
 account = CashCtrl::Account.read(id: 1)
 account.raw_data
+```
+
+### Working with Records
+
+Records know the resource and client that loaded them, so they can save, update, destroy and reload themselves.
+
+**Build and save a new record:**
+
+```ruby
+person = CashCtrl::Person.new(first_name: "Ada", last_name: "Lovelace")
+person.new_record? # => true
+person.save        # => true
+person.id
+person.persisted?  # => true
+```
+
+**Change a loaded record:**
+
+```ruby
+person = CashCtrl::Person.find(1)
+person.first_name = "Grace"
+person.save
+
+person.update(last_name: "Hopper")
+person.reload
+person.destroy
+person.destroyed? # => true
+```
+
+`client.people.build(first_name: "Ada")` builds a record bound to a specific client.
+
+**Attributes and dirty tracking:**
+
+```ruby
+person.assign_attributes(first_name: "Grace", notes: "Admiral")
+person.attributes          # => { "id" => 1, "first_name" => "Grace", ... }
+person.changed?            # => true
+person.changed             # => ["first_name", "notes"]
+person.changes             # => { "first_name" => ["Ada", "Grace"], "notes" => [nil, "Admiral"] }
+person.first_name_changed? # => true
+person.first_name_was      # => "Ada"
+person.save
+person.saved_changes
+```
+
+**Validation errors:**
+
+`save` and `update` return `false` when CashCtrl rejects the record and fill `errors` from CashCtrl's error list. `save!` and `update!` raise `CashCtrl::ValidationError` instead.
+
+```ruby
+person = CashCtrl::Person.new
+person.save                     # => false
+person.errors[:first_name]      # => ["This field cannot be empty."]
+person.errors.full_messages     # => ["First name This field cannot be empty."]
+
+begin
+  person.save!
+rescue CashCtrl::ValidationError => e
+  e.record
+  e.errors
+end
+```
+
+**Attachments:**
+
+Records of resources with attachments (accounts, banks, cost centers, articles, assets, journal entries, orders, people and salary statements) can attach files. Paths and IO objects are uploaded first; file IDs and `CashCtrl::Models::File` records are attached as they are. Existing attachments are kept.
+
+```ruby
+journal = CashCtrl::Journal.find(123)
+journal.attach("receipts/2026-11-invoice.pdf", 42)
 ```
 
 ### Localized Strings (i18n)

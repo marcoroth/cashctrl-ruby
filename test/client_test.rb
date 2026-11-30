@@ -86,6 +86,19 @@ class ClientTest < Minitest::Spec
       assert_requested stub
     end
 
+    it "encodes decimals and dates as plain values" do
+      stub = stub_request(:post, "https://testorg.cashctrl.com/api/v1/journal/update.json")
+             .with(body: hash_including("amount" => "42.5", "dateAdded" => "2028-01-15", "created" => "2028-01-15 10:30:00"))
+             .to_return(status: 200, body: { "success" => true }.to_json, headers: { "Content-Type" => "application/json" })
+
+      CashCtrl.client.post(
+        "journal/update.json",
+        amount: BigDecimal("42.50"), dateAdded: Date.new(2028, 1, 15), created: Time.new(2028, 1, 15, 10, 30, 0)
+      )
+
+      assert_requested stub
+    end
+
     it "raises PermissionError on 403" do
       stub_cashctrl_request(:get, "account/list.json", response_body: {}, status: 403)
 

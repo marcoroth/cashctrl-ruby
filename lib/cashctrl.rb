@@ -3,6 +3,7 @@
 require_relative "cashctrl/version"
 require_relative "cashctrl/configuration"
 require_relative "cashctrl/error"
+require_relative "cashctrl/errors"
 require_relative "cashctrl/client"
 require_relative "cashctrl/localized_string"
 require_relative "cashctrl/resource"
@@ -10,6 +11,7 @@ require_relative "cashctrl/collection"
 require_relative "cashctrl/models/loader"
 
 require_relative "cashctrl/resources/base"
+require_relative "cashctrl/resources/attachments"
 require_relative "cashctrl/resources/import_session"
 
 require_relative "cashctrl/resources/account"
