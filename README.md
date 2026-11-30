@@ -659,6 +659,26 @@ journal.attachments.first.name
 journal.attachments.first.file # => the CashCtrl::Models::File
 ```
 
+**Has many:**
+
+```ruby
+person.orders                    # => CashCtrl::Order.where(associate_id: person.id)
+person.orders.where(category: invoices).count
+person.journals.where(fiscal_period_id: 25)
+```
+
+**Avoiding a request per record:**
+
+`includes` loads the associations of every record in the relation up front. Accounts, taxes, currencies, units and categories come from a single list request; other records are loaded once per distinct id.
+
+```ruby
+CashCtrl::Journal.where(fiscal_period_id: 25).includes(:debit, :credit).each do |journal|
+  puts "#{journal.debit.number} -> #{journal.credit.number} #{journal.amount}"
+end
+
+CashCtrl::Order.includes(:associate, :category).limit(20)
+```
+
 Updating a record resends its items as CashCtrl returned them. To replace them, assign new items as hashes or `CashCtrl::Models::JournalItem` / `CashCtrl::Models::OrderItem` records.
 
 ### Localized Strings (i18n)

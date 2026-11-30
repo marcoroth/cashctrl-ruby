@@ -4,9 +4,11 @@ module CashCtrl
   class Relation
     include Enumerable
 
-    attr_reader :resource, :params, :filters, :sort_value, :dir_value, :limit_value, :offset_value
+    LOOKUP_RESOURCES = ["Account", "Tax", "Currency", "Inventory::Unit"].freeze
 
-    def initialize(resource, params: {}, filters: [], sort: nil, dir: nil, limit: nil, offset: nil)
+    attr_reader :resource, :params, :filters, :sort_value, :dir_value, :limit_value, :offset_value, :includes_values
+
+    def initialize(resource, params: {}, filters: [], sort: nil, dir: nil, limit: nil, offset: nil, includes: [])
       @resource = resource
       @params = params
       @filters = filters
@@ -14,6 +16,7 @@ module CashCtrl
       @dir_value = dir
       @limit_value = limit
       @offset_value = offset
+      @includes_values = includes
       @records = nil
     end
 
@@ -33,6 +36,16 @@ module CashCtrl
       raise ArgumentError, "order needs a field" unless field
 
       spawn(sort: camelize(field), dir: direction.to_s.upcase)
+    end
+
+    def includes(*names)
+      names.each do |name|
+        next if resource.model_class.associations.key?(name.to_sym)
+
+        raise ArgumentError, "#{resource.model_class.name} has no association #{name}"
+      end
+
+      spawn(includes: includes_values | names.map(&:to_sym))
     end
 
     def limit(value)
@@ -137,7 +150,7 @@ module CashCtrl
         break if size <= 0
 
         batch = resource.list(**request_params(start: start, limit: size))
-        yield batch.to_a unless batch.empty?
+        yield preload(batch.to_a) unless batch.empty?
 
         start += batch.size
         remaining -= batch.size if remaining
@@ -186,16 +199,51 @@ module CashCtrl
         sort: changes.fetch(:sort, sort_value),
         dir: changes.fetch(:dir, dir_value),
         limit: changes.fetch(:limit, limit_value),
-        offset: changes.fetch(:offset, offset_value)
+        offset: changes.fetch(:offset, offset_value),
+        includes: changes.fetch(:includes, includes_values)
       )
     end
 
     def fetch_records
-      return resource.list(**request_params).to_a unless resource.pageable?
+      return preload(resource.list(**request_params).to_a) unless resource.pageable?
 
       records = []
       in_batches { |batch| records.concat(batch) }
       records
+    end
+
+    def preload(records)
+      lookups = {}
+
+      includes_values.each do |name|
+        options = resource.model_class.associations[name]
+        ids = records.map { |record| record[options[:foreign_key]].to_i }.reject(&:zero?).uniq
+        next if ids.empty?
+
+        found = associated_records(options[:resource], ids, lookups).to_h { |record| [record.id, record] }
+        records.each { |record| record.preload_association(name, found[record[options[:foreign_key]].to_i]) }
+      end
+
+      records
+    end
+
+    def associated_records(resource_name, ids, lookups)
+      target = Resources.const_get(resource_name).with_client(resource.client)
+
+      if lookup?(resource_name)
+        lookups[resource_name] ||= target.all.to_a
+        return lookups[resource_name].select { |record| ids.include?(record.id) }
+      end
+
+      ids.filter_map do |id|
+        target.find(id)
+      rescue NotFoundError
+        nil
+      end
+    end
+
+    def lookup?(resource_name)
+      LOOKUP_RESOURCES.include?(resource_name) || resource_name.end_with?("Category")
     end
 
     def resolve_associations(conditions)
