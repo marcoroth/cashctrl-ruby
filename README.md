@@ -817,7 +817,17 @@ account:
       readonly: true
     is_inactive:
       type: boolean
+  belongs_to:
+    category: { resource: Account::Category }
+  nested:
+    attachments: { model: attachment }
+
+person:
+  has_many:
+    orders: { resource: Order, foreign_key: associate_id }
 ```
+
+`belongs_to` takes the resource under `CashCtrl::Resources` and uses `<name>_id` as the foreign key. `has_many` names the resource and the foreign key on its records. `nested` types an array attribute, such as journal `items`, with another model from the schema.
 
 **Supported types:**
 
@@ -839,7 +849,7 @@ This generates model classes in `lib/cashctrl/models/` with proper type coercion
 
 ## Contributing
 
-Bug reports and pull requests are welcome on GitHub at https://github.com/marcoroth/cashctrl-ruby. This project is intended to be a safe, welcoming space for collaboration, and contributors are expected to adhere to the [code of conduct](https://github.com/marcoroth/cashctrl-ruby/blob/main/CODE_OF_CONDUCT.md).
+Bug reports and pull requests are welcome on GitHub at https://github.com/marcoroth/cashctrl-ruby.
 
 ## License
 
