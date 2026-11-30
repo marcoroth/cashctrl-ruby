@@ -30,6 +30,10 @@ module CashCtrl
       attribute :is_inactive, type: :boolean
       attribute :is_in_salary_type, type: :boolean, readonly: true
       attribute :is_bank_account, type: :boolean, readonly: true
+      belongs_to :category, resource: "Account::Category"
+      belongs_to :tax, resource: "Tax"
+      belongs_to :currency, resource: "Currency"
+      nested :attachments, model: "Attachment"
     end
   end
 end

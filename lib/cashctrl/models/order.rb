@@ -41,6 +41,13 @@ module CashCtrl
       attribute :notify_user_id, type: :integer
       attribute :notify_email, type: :string
       attribute :is_recurring, type: :boolean, readonly: true
+      belongs_to :category, resource: "Order::Category"
+      belongs_to :associate, resource: "Person"
+      belongs_to :responsible_person, resource: "Person"
+      belongs_to :currency, resource: "Currency"
+      belongs_to :rounding, resource: "Rounding"
+      nested :items, model: "OrderItem"
+      nested :attachments, model: "Attachment"
     end
   end
 end

@@ -10,6 +10,7 @@ module CashCtrl
       attribute :template_id, type: :integer
       attribute :year, type: :integer
       attribute :values, type: :json
+      belongs_to :person, resource: "Person"
     end
   end
 end

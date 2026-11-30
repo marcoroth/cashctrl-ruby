@@ -11,6 +11,8 @@ module CashCtrl
       attribute :iban, type: :string
       attribute :bic, type: :string
       attribute :qr_iban, type: :string
+      belongs_to :account, resource: "Account"
+      nested :attachments, model: "Attachment"
     end
   end
 end

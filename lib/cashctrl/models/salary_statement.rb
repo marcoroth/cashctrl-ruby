@@ -12,6 +12,8 @@ module CashCtrl
       attribute :status, type: :string
       attribute :total_gross, type: :decimal, readonly: true
       attribute :total_net, type: :decimal, readonly: true
+      belongs_to :person, resource: "Person"
+      nested :attachments, model: "Attachment"
     end
   end
 end

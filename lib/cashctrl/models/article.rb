@@ -35,6 +35,14 @@ module CashCtrl
       attribute :is_purchase_price_gross, type: :boolean
       attribute :is_sales_price_gross, type: :boolean
       attribute :is_inactive, type: :boolean
+      belongs_to :category, resource: "Inventory::Article::Category"
+      belongs_to :unit, resource: "Inventory::Unit"
+      belongs_to :sales_account, resource: "Account"
+      belongs_to :purchase_account, resource: "Account"
+      belongs_to :sales_tax, resource: "Tax"
+      belongs_to :purchase_tax, resource: "Tax"
+      belongs_to :currency, resource: "Currency"
+      nested :attachments, model: "Attachment"
     end
   end
 end

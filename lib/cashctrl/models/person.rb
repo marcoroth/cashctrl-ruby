@@ -67,6 +67,10 @@ module CashCtrl
       attribute :is_family, type: :boolean
       attribute :is_auto_fill_responsible_person, type: :boolean
       attribute :is_inactive, type: :boolean
+      belongs_to :category, resource: "Person::Category"
+      belongs_to :superior, resource: "Person"
+      belongs_to :location, resource: "Location"
+      nested :attachments, model: "Attachment"
     end
   end
 end

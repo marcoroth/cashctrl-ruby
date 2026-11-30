@@ -43,6 +43,14 @@ module CashCtrl
           lines << "      #{parts.join(", ")}"
         end
 
+        (config["belongs_to"] || {}).each do |name, association|
+          lines << "      belongs_to :#{name}, resource: \"#{association["resource"]}\""
+        end
+
+        (config["nested"] || {}).each do |name, nested|
+          lines << "      nested :#{name}, model: \"#{camelize(nested["model"])}\""
+        end
+
         lines << "    end"
         lines << "  end"
         lines << "end"

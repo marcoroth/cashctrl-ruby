@@ -10,6 +10,7 @@ module CashCtrl
       attribute :account_name, type: :string, readonly: true
       attribute :mode, type: :string
       attribute :value, type: :decimal
+      belongs_to :account, resource: "Account"
     end
   end
 end

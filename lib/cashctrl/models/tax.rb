@@ -12,6 +12,7 @@ module CashCtrl
       attribute :account_id, type: :integer
       attribute :account_name, type: :string, readonly: true
       attribute :is_inactive, type: :boolean
+      belongs_to :account, resource: "Account"
     end
   end
 end
