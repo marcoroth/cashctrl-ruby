@@ -355,6 +355,22 @@ CashCtrl::Resources::Inventory::Asset.list
 CashCtrl::Resources::Inventory::Unit.list
 ```
 
+#### Salary
+
+```ruby
+CashCtrl::Resources::Salary::Statement.calculate(person_id: 5, template_id: 2, date: "2028-01-31")
+CashCtrl::Resources::Salary::Statement.update_status(ids: [1, 2], status_id: 3)
+CashCtrl::Resources::Salary::Document.read_pdf(ids: [1, 2])
+CashCtrl::Resources::Salary::Document.mail(
+  statement_ids: [1, 2],
+  mail_from: "hr@example.com",
+  mail_subject: "Your payslip",
+  mail_text: "Please find your payslip attached."
+)
+CashCtrl::Resources::Salary::Certificate::Document.read_pdf(ids: [7])
+CashCtrl::Resources::Salary::Payment.download(statement_ids: [1, 2], date: "2028-01-25")
+```
+
 #### Files
 
 ```ruby
