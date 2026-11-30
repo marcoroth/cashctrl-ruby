@@ -12,6 +12,7 @@ module Cashctrl
 
   class ConfigurationError < Error; end
   class AuthenticationError < Error; end
+  class PermissionError < Error; end
   class NotFoundError < Error; end
   class RateLimitError < Error; end
   class ServerError < Error; end

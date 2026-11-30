@@ -53,4 +53,59 @@ class ClientTest < Minitest::Spec
       end
     end
   end
+
+  describe "Client requests" do
+    before do
+      setup_test_client
+    end
+
+    after do
+      Cashctrl.reset!
+    end
+
+    it "encodes array and hash params as JSON" do
+      stub = stub_request(:post, "https://testorg.cashctrl.com/api/v1/journal/create.json")
+             .with(body: hash_including("items" => '[{"accountId":1,"debit":500}]', "title" => "Entry", "lang" => "en"))
+             .to_return(status: 200, body: { "success" => true }.to_json, headers: { "Content-Type" => "application/json" })
+
+      Cashctrl.client.post("journal/create.json", items: [{ accountId: 1, debit: 500 }], title: "Entry")
+
+      assert_requested stub
+    end
+
+    it "raises PermissionError on 403" do
+      stub_cashctrl_request(:get, "account/list.json", response_body: {}, status: 403)
+
+      assert_raises(Cashctrl::PermissionError) do
+        Cashctrl.client.get("account/list.json")
+      end
+    end
+
+    it "follows redirects for raw downloads" do
+      stub_request(:get, %r{https://testorg\.cashctrl\.com/api/v1/file/get}).to_return(
+        status: 302, headers: { "Location" => "https://storage.example.com/file.pdf" }
+      )
+      stub_request(:get, "https://storage.example.com/file.pdf").to_return(status: 200, body: "%PDF-1.4")
+
+      assert_equal "%PDF-1.4", Cashctrl.client.get_raw("file/get", id: 1)
+    end
+
+    it "uploads raw content with PUT" do
+      stub = stub_request(:put, "https://storage.example.com/upload")
+             .with(body: "content", headers: { "Content-Type" => "application/pdf" })
+             .to_return(status: 200)
+
+      Cashctrl.client.put_raw("https://storage.example.com/upload", "content", content_type: "application/pdf")
+
+      assert_requested stub
+    end
+
+    it "raises when an upload fails" do
+      stub_request(:put, "https://storage.example.com/upload").to_return(status: 403)
+
+      assert_raises(Cashctrl::Error) do
+        Cashctrl.client.put_raw("https://storage.example.com/upload", "content")
+      end
+    end
+  end
 end
