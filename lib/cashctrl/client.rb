@@ -111,6 +111,10 @@ module CashCtrl
       Resources::Order::Document.new(self)
     end
 
+    def organization
+      Resources::Organization.new(self)
+    end
+
     def persons
       Resources::Person.new(self)
     end
