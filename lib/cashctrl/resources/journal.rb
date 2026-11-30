@@ -19,6 +19,10 @@ module CashCtrl
           client.post("#{api_path}/update_attachments.json", id: id, fileIds: file_ids_param)
         end
 
+        def add_attachments(id:, file_ids:)
+          new(client).add_attachments(id: id, file_ids: file_ids)
+        end
+
         def update_recurrence(id:, recurrence: nil, start_date: nil, end_date: nil, days_before: nil,
                               notify_type: nil, notify_person_id: nil, notify_user_id: nil, notify_email: nil)
           params = { id: id }
@@ -59,6 +63,13 @@ module CashCtrl
       def update_attachments(id:, file_ids:)
         file_ids_param = Array(file_ids).join(",")
         client.post("#{api_path}/update_attachments.json", id: id, fileIds: file_ids_param)
+      end
+
+      def add_attachments(id:, file_ids:)
+        response = client.get("#{api_path}/read.json", id: id)
+        existing = Array(response.dig("data", "attachments")).map { |attachment| attachment["fileId"] }
+
+        update_attachments(id: id, file_ids: (existing + Array(file_ids)).uniq)
       end
 
       def update_recurrence(id:, recurrence: nil, start_date: nil, end_date: nil, days_before: nil,
