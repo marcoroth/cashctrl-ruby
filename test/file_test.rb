@@ -4,7 +4,7 @@ require "test_helper"
 require "stringio"
 require "tmpdir"
 
-class CashCtrlFileTest < Minitest::Spec
+class FileResourceTest < Minitest::Spec
   before do
     setup_test_client
   end
@@ -13,7 +13,7 @@ class CashCtrlFileTest < Minitest::Spec
     CashCtrl.reset!
   end
 
-  describe "CashCtrlFile" do
+  describe "File" do
     it "lists files" do
       stub_cashctrl_request(:get, "file/list.json",
         response_body: {
@@ -25,7 +25,7 @@ class CashCtrlFileTest < Minitest::Spec
         }
       )
 
-      files = CashCtrl::Resources::CashCtrlFile.list
+      files = CashCtrl::File.list
 
       assert_equal 2, files.count
       assert_instance_of CashCtrl::Models::File, files.first
@@ -37,7 +37,7 @@ class CashCtrlFileTest < Minitest::Spec
         status: 200, body: "%PDF-1.4 file content", headers: { "Content-Type" => "application/pdf" }
       )
 
-      content = CashCtrl::Resources::CashCtrlFile.get(id: 1)
+      content = CashCtrl::File.get(id: 1)
 
       assert_includes content, "%PDF"
     end
@@ -51,7 +51,7 @@ class CashCtrlFileTest < Minitest::Spec
                headers: { "Content-Type" => "application/json" }
              )
 
-      result = CashCtrl::Resources::CashCtrlFile.prepare(mime_type: "application/pdf", name: "document.pdf")
+      result = CashCtrl::File.prepare(mime_type: "application/pdf", name: "document.pdf")
 
       assert_requested stub
       assert_equal 100, result["data"].first["fileId"]
@@ -67,7 +67,7 @@ class CashCtrlFileTest < Minitest::Spec
                headers: { "Content-Type" => "application/json" }
              )
 
-      CashCtrl::Resources::CashCtrlFile.prepare(files: [{ name: "a.pdf", category_id: 3 }, { name: "b.png" }])
+      CashCtrl::File.prepare(files: [{ name: "a.pdf", category_id: 3 }, { name: "b.png" }])
 
       assert_requested stub
     end
@@ -89,7 +89,7 @@ class CashCtrlFileTest < Minitest::Spec
                   headers: { "Content-Type" => "application/json" }
                 )
 
-      file_id = CashCtrl::Resources::CashCtrlFile.upload(StringIO.new("%PDF-1.4"), name: "receipt.pdf")
+      file_id = CashCtrl::File.upload(StringIO.new("%PDF-1.4"), name: "receipt.pdf")
 
       assert_equal 42, file_id
       assert_requested prepare
@@ -111,7 +111,7 @@ class CashCtrlFileTest < Minitest::Spec
           )
         stub_request(:put, "https://storage.example.com/w").with(body: "PNG").to_return(status: 200)
 
-        assert_equal 7, CashCtrl::Resources::CashCtrlFile.upload(path, persist: false)
+        assert_equal 7, CashCtrl::File.upload(path, persist: false)
         assert_not_requested :post, "https://testorg.cashctrl.com/api/v1/file/persist.json"
       end
     end
@@ -122,7 +122,7 @@ class CashCtrlFileTest < Minitest::Spec
       )
       stub_request(:get, "https://storage.example.com/file.pdf").to_return(status: 200, body: "%PDF-1.4")
 
-      assert_equal "%PDF-1.4", CashCtrl::Resources::CashCtrlFile.get(id: 1)
+      assert_equal "%PDF-1.4", CashCtrl::File.get(id: 1)
     end
 
     it "persists files" do
@@ -130,7 +130,7 @@ class CashCtrlFileTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = CashCtrl::Resources::CashCtrlFile.persist(ids: [100, 101])
+      result = CashCtrl::File.persist(ids: [100, 101])
 
       assert result["success"]
     end
@@ -140,7 +140,7 @@ class CashCtrlFileTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = CashCtrl::Resources::CashCtrlFile.categorize(ids: [1, 2], target: 5)
+      result = CashCtrl::File.categorize(ids: [1, 2], target: 5)
 
       assert result["success"]
     end
@@ -150,7 +150,7 @@ class CashCtrlFileTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = CashCtrl::Resources::CashCtrlFile.empty_archive
+      result = CashCtrl::File.empty_archive
 
       assert result["success"]
     end
@@ -160,7 +160,7 @@ class CashCtrlFileTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = CashCtrl::Resources::CashCtrlFile.restore(ids: [1, 2])
+      result = CashCtrl::File.restore(ids: [1, 2])
 
       assert result["success"]
     end
@@ -170,7 +170,7 @@ class CashCtrlFileTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = CashCtrl::Resources::CashCtrlFile.delete(ids: [1])
+      result = CashCtrl::File.delete(ids: [1])
 
       assert result["success"]
     end

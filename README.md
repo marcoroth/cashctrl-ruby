@@ -98,9 +98,12 @@ client = CashCtrl::Client.new(org: "myorg", api_key: "key")
 client.accounts.list
 client.accounts.read(id: 1)
 client.accounts.create(number: "1000", name: "Cash", category_id: 1)
-client.persons.list
+client.people.list
 client.orders.list
+client.salary_statements.list
 ```
+
+Every resource has an accessor named after its constant: `CashCtrl::Account::CostCenter` is `client.account_cost_centers`, `CashCtrl::Inventory::Article` is `client.inventory_articles`, `CashCtrl::Person` is `client.people`. The full list is in `CashCtrl::Client::RESOURCES`.
 
 #### Convenience Methods
 
@@ -188,13 +191,13 @@ CashCtrl::Person::Category.tree
 **Import people from a vCard, Excel or CSV file:**
 
 ```ruby
-file_id = CashCtrl::Resources::CashCtrlFile.upload("contacts.vcf")
-import_id = CashCtrl::Resources::Person::Import.create(file_id: file_id)["insertId"]
-CashCtrl::Resources::Person::Import.preview(id: import_id)
-CashCtrl::Resources::Person::Import.execute(id: import_id)
+file_id = CashCtrl::File.upload("contacts.vcf")
+import_id = CashCtrl::Person::Import.create(file_id: file_id)["insertId"]
+CashCtrl::Person::Import.preview(id: import_id)
+CashCtrl::Person::Import.execute(id: import_id)
 ```
 
-Excel and CSV imports need a column mapping first (`mapping(id:, mapping: [{ from: "Name", to: "name" }])`, field names from `mapping_combo`). Articles work the same way through `CashCtrl::Resources::Inventory::Article::Import`.
+Excel and CSV imports need a column mapping first (`mapping(id:, mapping: [{ from: "Name", to: "name" }])`, field names from `mapping_combo`). Articles work the same way through `CashCtrl::Inventory::Article::Import`.
 
 **Titles (Mr., Mrs., etc.):**
 
@@ -359,36 +362,36 @@ The report methods take `start_date`, `end_date`, `fiscal_period`, `language` an
 **Articles:**
 
 ```ruby
-CashCtrl::Resources::Inventory::Article.list
-CashCtrl::Resources::Inventory::Article.create(name: "Product", sales_price: 50.00)
+CashCtrl::Inventory::Article.list
+CashCtrl::Inventory::Article.create(name: "Product", sales_price: 50.00)
 ```
 
 **Fixed assets:**
 
 ```ruby
-CashCtrl::Resources::Inventory::Asset.list
+CashCtrl::Inventory::Asset.list
 ```
 
 **Units:**
 
 ```ruby
-CashCtrl::Resources::Inventory::Unit.list
+CashCtrl::Inventory::Unit.list
 ```
 
 #### Salary
 
 ```ruby
-CashCtrl::Resources::Salary::Statement.calculate(person_id: 5, template_id: 2, date: "2028-01-31")
-CashCtrl::Resources::Salary::Statement.update_status(ids: [1, 2], status_id: 3)
-CashCtrl::Resources::Salary::Document.read_pdf(ids: [1, 2])
-CashCtrl::Resources::Salary::Document.mail(
+CashCtrl::Salary::Statement.calculate(person_id: 5, template_id: 2, date: "2028-01-31")
+CashCtrl::Salary::Statement.update_status(ids: [1, 2], status_id: 3)
+CashCtrl::Salary::Document.read_pdf(ids: [1, 2])
+CashCtrl::Salary::Document.mail(
   statement_ids: [1, 2],
   mail_from: "hr@example.com",
   mail_subject: "Your payslip",
   mail_text: "Please find your payslip attached."
 )
-CashCtrl::Resources::Salary::Certificate::Document.read_pdf(ids: [7])
-CashCtrl::Resources::Salary::Payment.download(statement_ids: [1, 2], date: "2028-01-25")
+CashCtrl::Salary::Certificate::Document.read_pdf(ids: [7])
+CashCtrl::Salary::Payment.download(statement_ids: [1, 2], date: "2028-01-25")
 ```
 
 #### Organization
@@ -406,7 +409,7 @@ client.files.get(id: 1)
 file_id = client.files.upload("receipts/2026-11-invoice.pdf")
 file_id = client.files.upload(io, name: "receipt.jpg", category_id: 3)
 
-client.journal_entries.update_attachments(id: 123, file_ids: [file_id])
+client.journals.update_attachments(id: 123, file_ids: [file_id])
 ```
 
 `upload` runs CashCtrl's three upload steps (prepare, PUT to the write URL, persist) and returns the new file ID. `update_attachments` replaces all attachments of the entry. Use `add_attachments` to keep the existing ones:
@@ -564,12 +567,12 @@ end
 | Cost Centers | `CashCtrl::Account::CostCenter` |
 | Currencies | `CashCtrl::Currency` |
 | Custom Fields | `CashCtrl::CustomField` |
-| Files | `CashCtrl::Resources::CashCtrlFile` |
+| Files | `CashCtrl::File` |
 | Fiscal Periods | `CashCtrl::FiscalPeriod` |
-| History | `CashCtrl::Resources::History` |
-| Inventory Articles | `CashCtrl::Resources::Inventory::Article` |
-| Inventory Assets | `CashCtrl::Resources::Inventory::Asset` |
-| Inventory Units | `CashCtrl::Resources::Inventory::Unit` |
+| History | `CashCtrl::History` |
+| Inventory Articles | `CashCtrl::Inventory::Article` |
+| Inventory Assets | `CashCtrl::Inventory::Asset` |
+| Inventory Units | `CashCtrl::Inventory::Unit` |
 | Journal | `CashCtrl::Journal` |
 | Locations | `CashCtrl::Location` |
 | Orders | `CashCtrl::Order` |
@@ -583,7 +586,7 @@ end
 | Report Collections | `CashCtrl::Report::Collection` |
 | Report Elements | `CashCtrl::Report::Element` |
 | Roundings | `CashCtrl::Rounding` |
-| Salary (all sub-resources) | `CashCtrl::Resources::Salary::*` |
+| Salary (all sub-resources) | `CashCtrl::Salary::*` |
 | Sequence Numbers | `CashCtrl::SequenceNumber` |
 | Settings | `CashCtrl::Setting` |
 | Tax Rates | `CashCtrl::Tax` |

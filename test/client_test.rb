@@ -22,9 +22,9 @@ class ClientTest < Minitest::Spec
       client = CashCtrl::Client.new(org: "myorg", api_key: "mykey")
 
       assert_instance_of CashCtrl::Resources::Account, client.accounts
-      assert_instance_of CashCtrl::Resources::Person, client.persons
+      assert_instance_of CashCtrl::Resources::Person, client.people
       assert_instance_of CashCtrl::Resources::Order, client.orders
-      assert_instance_of CashCtrl::Resources::Journal, client.journal_entries
+      assert_instance_of CashCtrl::Resources::Journal, client.journals
       assert_instance_of CashCtrl::Resources::Currency, client.currencies
       assert_instance_of CashCtrl::Resources::Tax, client.taxes
     end
@@ -36,6 +36,19 @@ class ClientTest < Minitest::Spec
       assert_instance_of CashCtrl::Resources::Account::CostCenter, client.account_cost_centers
       assert_instance_of CashCtrl::Resources::Person::Category, client.person_categories
       assert_instance_of CashCtrl::Resources::Order::Category, client.order_categories
+      assert_instance_of CashCtrl::Resources::Account::Bank, client.account_banks
+      assert_instance_of CashCtrl::Resources::Inventory::Article, client.inventory_articles
+      assert_instance_of CashCtrl::Resources::Salary::Statement, client.salary_statements
+      assert_instance_of CashCtrl::Resources::File::Category, client.file_categories
+    end
+
+    it "provides an accessor for every resource" do
+      client = CashCtrl::Client.new(org: "myorg", api_key: "mykey")
+
+      CashCtrl::Client::RESOURCES.each_key do |name|
+        assert_kind_of CashCtrl::Resources::Base, client.public_send(name)
+        assert_equal client, client.public_send(name).client
+      end
     end
 
     it "passes client to resource instances" do
