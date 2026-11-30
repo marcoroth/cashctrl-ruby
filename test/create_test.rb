@@ -87,7 +87,7 @@ class CreateTest < Minitest::Spec
                                                .to_return(json("success" => true, "data" => { "id" => 5 }))
     stub_request(:post, api("person/update.json")).to_return(json("success" => true, "message" => "Person saved"))
 
-    person = CashCtrl::Person.update(id: 5, first_name: "Ada")
+    person = CashCtrl::Person.update(5, first_name: "Ada")
 
     assert_equal "Person saved", person.response["message"]
   end

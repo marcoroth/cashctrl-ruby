@@ -8,8 +8,8 @@ module CashCtrl
           api_path "account/costcenter/category"
           model_class Models::Category
 
-          def tree(id: nil)
-            client.get("#{api_path}/tree.json", api_params(id: id))
+          def tree(id = nil)
+            tree_collection(client.get("#{api_path}/tree.json", api_params(id: id)))
           end
         end
       end

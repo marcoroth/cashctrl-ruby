@@ -67,7 +67,7 @@ class SettingTest < Minitest::Spec
 
     it "raises NotImplementedError for delete" do
       assert_raises(NotImplementedError) do
-        CashCtrl::Setting.delete(ids: [1])
+        CashCtrl::Setting.delete(1)
       end
     end
   end

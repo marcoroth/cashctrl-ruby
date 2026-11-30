@@ -61,7 +61,7 @@ class LocationTest < Minitest::Spec
                .with(body: hash_including({ "id" => "1", "name" => "Updated Office" }))
                .to_return(status: 200, body: { "success" => true }.to_json, headers: { "Content-Type" => "application/json" })
 
-      result = CashCtrl::Location.update(id: 1, name: "Updated Office")
+      result = CashCtrl::Location.update(1, name: "Updated Office")
 
       assert_instance_of CashCtrl::Models::Location, result
       assert_requested update
@@ -72,7 +72,7 @@ class LocationTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = CashCtrl::Location.delete(ids: [1])
+      result = CashCtrl::Location.delete(1)
 
       assert result["success"]
     end

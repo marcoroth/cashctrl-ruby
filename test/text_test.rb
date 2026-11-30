@@ -60,7 +60,7 @@ class TextTest < Minitest::Spec
                .with(body: hash_including({ "id" => "1", "text" => "Updated content" }))
                .to_return(status: 200, body: { "success" => true }.to_json, headers: { "Content-Type" => "application/json" })
 
-      result = CashCtrl::Text.update(id: 1, text: "Updated content")
+      result = CashCtrl::Text.update(1, text: "Updated content")
 
       assert_instance_of CashCtrl::Models::Text, result
       assert_requested update
@@ -71,7 +71,7 @@ class TextTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = CashCtrl::Text.delete(ids: [1, 2])
+      result = CashCtrl::Text.delete(1, 2)
 
       assert result["success"]
     end

@@ -153,6 +153,15 @@ module CashCtrl
       in_batches(of: batch_size) { |batch| batch.each(&block) }
     end
 
+    def delete_all
+      ids = pluck(:id)
+      ids.empty? ? nil : resource.delete(ids)
+    end
+
+    def destroy_all
+      to_a.each(&:destroy)
+    end
+
     def request_params(start: nil, limit: nil)
       request = params.dup
       request[:filter] = filters if filters.any?

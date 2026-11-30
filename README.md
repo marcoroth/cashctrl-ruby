@@ -83,20 +83,26 @@ account.id
 **Update an account:**
 
 ```ruby
-CashCtrl::Account.update(id: 1, name: "Updated Name")
+CashCtrl::Account.update(1, name: "Updated Name")
 ```
 
 `update` reads the record first and sends your changes merged over its current values, so fields you leave out keep their value. It returns the reloaded record, or the record with `errors` if CashCtrl rejected it. `update!` raises `CashCtrl::ValidationError` instead. To send exactly the fields you pass and nothing else, use `replace`:
 
 ```ruby
-CashCtrl::Account.replace(id: 1, number: "1000", name: "Cash", category_id: 1)
+CashCtrl::Account.replace(1, number: "1000", name: "Cash", category_id: 1)
 ```
 
 **Delete accounts:**
 
 ```ruby
-CashCtrl::Account.delete(ids: [1, 2, 3])
+CashCtrl::Account.delete(1, 2, 3)   # one delete.json request
+CashCtrl::Account.delete([1, 2, 3])
+CashCtrl::Account.destroy(1, 2)     # loads and destroys each record
+CashCtrl::Account.where(category_id: 9).delete_all
+CashCtrl::Account.where(category_id: 9).destroy_all
 ```
+
+`delete` and `delete_all` send the ids in a single request and return the API response. `destroy` and `destroy_all` return the destroyed records, with `errors` filled for any that CashCtrl refused to delete.
 
 Attributes and filters can be passed in snake_case. They are converted to CashCtrl's camelCase names before the request is sent, and camelCase keys are passed through unchanged. Keys inside nested arrays and hashes (like order `items`) are sent as given.
 
@@ -186,7 +192,16 @@ CashCtrl::Account.balance(id: 1, date: "2024-12-31")
 ```ruby
 CashCtrl::Account::Category.list
 CashCtrl::Account::Category.tree
-CashCtrl::Account::Category.tree(id: 4)
+CashCtrl::Account::Category.tree(4) # the tree below category 4
+```
+
+`tree` returns a collection of typed records. Each node has `children`, which are typed records as well:
+
+```ruby
+CashCtrl::Account::Category.tree.each do |category|
+  puts category.name
+  category.children.each { |child| puts "  #{child.name}" }
+end
 ```
 
 **Bank accounts:**

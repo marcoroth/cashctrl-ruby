@@ -73,7 +73,7 @@ class CustomFieldTest < Minitest::Spec
                .with(body: hash_including({ "id" => "1", "name" => "Updated Field" }))
                .to_return(status: 200, body: { "success" => true }.to_json, headers: { "Content-Type" => "application/json" })
 
-      result = CashCtrl::CustomField.update(id: 1, name: "Updated Field")
+      result = CashCtrl::CustomField.update(1, name: "Updated Field")
 
       assert_instance_of CashCtrl::Models::CustomField, result
       assert_requested update
@@ -94,7 +94,7 @@ class CustomFieldTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = CashCtrl::CustomField.delete(ids: [1])
+      result = CashCtrl::CustomField.delete(1)
 
       assert result["success"]
     end

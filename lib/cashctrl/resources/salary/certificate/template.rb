@@ -9,7 +9,7 @@ module CashCtrl
           model_class Models::CertificateTemplate
 
           def tree
-            client.get("#{api_path}/tree.json")
+            tree_collection(client.get("#{api_path}/tree.json"))
           end
         end
       end

@@ -16,11 +16,11 @@ module CashCtrl
             raise NotImplementedError, "Salary::Certificate::Document does not support create"
           end
 
-          def update(id:, **params)
+          def update(*, **)
             raise NotImplementedError, "Salary::Certificate::Document does not support update"
           end
 
-          def delete(ids:)
+          def delete(*)
             raise NotImplementedError, "Salary::Certificate::Document does not support delete"
           end
 

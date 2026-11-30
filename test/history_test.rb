@@ -72,13 +72,13 @@ class HistoryTest < Minitest::Spec
 
     it "raises NotImplementedError for update" do
       assert_raises(NotImplementedError) do
-        CashCtrl::Resources::History.update(id: 1, action: "TEST")
+        CashCtrl::Resources::History.update(1, action: "TEST")
       end
     end
 
     it "raises NotImplementedError for delete" do
       assert_raises(NotImplementedError) do
-        CashCtrl::Resources::History.delete(ids: [1])
+        CashCtrl::Resources::History.delete(1)
       end
     end
   end

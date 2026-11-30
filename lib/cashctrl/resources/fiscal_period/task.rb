@@ -11,7 +11,7 @@ module CashCtrl
           raise NotImplementedError, "FiscalPeriod::Task does not support read"
         end
 
-        def update(id:, **params)
+        def update(*, **)
           raise NotImplementedError, "FiscalPeriod::Task does not support update"
         end
       end

@@ -90,7 +90,7 @@ module CashCtrl
 
       [
         :where, :order, :limit, :offset, :first, :last, :count, :exists?, :pluck,
-        :find_by, :find_by!, :find_each, :in_batches, :find_in_batches
+        :find_by, :find_by!, :find_each, :in_batches, :find_in_batches, :delete_all, :destroy_all
       ].each do |method_name|
         define_method(method_name) do |*args, **kwargs, &block|
           all.public_send(method_name, *args, **kwargs, &block)
@@ -135,26 +135,31 @@ module CashCtrl
         read_back(record)
       end
 
-      def update(id:, **changes)
+      def update(id, **changes)
         record = find(id)
         record.reload if record.update(normalize_attributes(changes))
         record
       end
 
-      def update!(id:, **changes)
+      def update!(id, **changes)
         record = find(id)
         record.update!(normalize_attributes(changes))
         record.reload
       end
 
-      def replace(id:, **attributes)
+      def replace(id, **attributes)
         response = client.post("#{api_path}/update.json", camelize_keys({ id: id, **attributes }))
         wrap_response(response)
       end
 
-      def delete(ids:)
-        ids_param = Array(ids).join(",")
-        client.post("#{api_path}/delete.json", ids: ids_param)
+      def delete(*ids)
+        client.post("#{api_path}/delete.json", ids: csv(ids.flatten))
+      end
+
+      def destroy(*ids)
+        records = find(*ids)
+        Array(records).each(&:destroy)
+        records
       end
 
       def save_record(record)
@@ -197,6 +202,10 @@ module CashCtrl
 
       def csv(values)
         Array(values).join(",")
+      end
+
+      def tree_collection(response)
+        Collection.from_response(response, resource_class: model_class, resource: self)
       end
 
       def read_back(record)

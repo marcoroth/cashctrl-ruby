@@ -15,11 +15,11 @@ module CashCtrl
           raise NotImplementedError, "Order::Payment does not support read"
         end
 
-        def update(id:, **params)
+        def update(*, **)
           raise NotImplementedError, "Order::Payment does not support update"
         end
 
-        def delete(ids:)
+        def delete(*)
           raise NotImplementedError, "Order::Payment does not support delete"
         end
 

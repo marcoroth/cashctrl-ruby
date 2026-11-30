@@ -26,7 +26,7 @@ module CashCtrl
         raise NotImplementedError, "Setting does not support create, use update instead"
       end
 
-      def delete(ids:)
+      def delete(*)
         raise NotImplementedError, "Setting does not support delete"
       end
     end

@@ -61,7 +61,7 @@ class TaxTest < Minitest::Spec
                .with(body: hash_including({ "id" => "1", "percentage" => "8.2" }))
                .to_return(status: 200, body: { "success" => true }.to_json, headers: { "Content-Type" => "application/json" })
 
-      result = CashCtrl::Tax.update(id: 1, percentage: 8.2)
+      result = CashCtrl::Tax.update(1, percentage: 8.2)
 
       assert_instance_of CashCtrl::Models::Tax, result
       assert_requested update
@@ -72,7 +72,7 @@ class TaxTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = CashCtrl::Tax.delete(ids: [1, 2])
+      result = CashCtrl::Tax.delete(1, 2)
 
       assert result["success"]
     end

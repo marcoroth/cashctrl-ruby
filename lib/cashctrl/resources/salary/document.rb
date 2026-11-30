@@ -15,7 +15,7 @@ module CashCtrl
           raise NotImplementedError, "Salary::Document does not support create"
         end
 
-        def delete(ids:)
+        def delete(*)
           raise NotImplementedError, "Salary::Document does not support delete"
         end
 

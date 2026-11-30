@@ -70,7 +70,7 @@ class ApiTest < Minitest::Spec
                .with(body: hash_including({ "id" => "1", "name" => "Updated Name" }))
                .to_return(status: 200, body: { "success" => true }.to_json, headers: { "Content-Type" => "application/json" })
 
-      result = CashCtrl::Account.update(id: 1, name: "Updated Name")
+      result = CashCtrl::Account.update(1, name: "Updated Name")
 
       assert_instance_of CashCtrl::Models::Account, result
       assert_requested update
@@ -79,7 +79,7 @@ class ApiTest < Minitest::Spec
     it "deletes accounts" do
       stub_cashctrl_request(:post, "account/delete.json", response_body: { "success" => true })
 
-      result = CashCtrl::Account.delete(ids: [1, 2])
+      result = CashCtrl::Account.delete(1, 2)
 
       assert result["success"]
     end
