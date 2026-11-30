@@ -50,7 +50,7 @@ module CashCtrl
       end
 
       def list(**params)
-        response = client.get("#{api_path}/list.json", params)
+        response = client.get("#{api_path}/list.json", api_params(**params))
         Collection.from_response(response, resource_class: model_class)
       end
 
@@ -63,7 +63,7 @@ module CashCtrl
         response = nil
 
         loop do
-          response = client.get("#{api_path}/list.json", params.merge(start: start, limit: page_size))
+          response = client.get("#{api_path}/list.json", api_params(**params, start: start, limit: page_size))
           page = response["data"] || []
           data.concat(page)
           start += page.size
@@ -84,12 +84,12 @@ module CashCtrl
       end
 
       def create(**params)
-        response = client.post("#{api_path}/create.json", params)
+        response = client.post("#{api_path}/create.json", camelize_keys(params))
         wrap_response(response)
       end
 
       def update(id:, **params)
-        response = client.post("#{api_path}/update.json", { id: id, **params })
+        response = client.post("#{api_path}/update.json", camelize_keys({ id: id, **params }))
         wrap_response(response)
       end
 
@@ -107,21 +107,25 @@ module CashCtrl
       end
 
       def list_csv(**params)
-        client.get_raw("#{api_path}/list.csv", params)
+        client.get_raw("#{api_path}/list.csv", api_params(**params))
       end
 
       def list_xlsx(**params)
-        client.get_raw("#{api_path}/list.xlsx", params)
+        client.get_raw("#{api_path}/list.xlsx", api_params(**params))
       end
 
       def list_pdf(**params)
-        client.get_raw("#{api_path}/list.pdf", params)
+        client.get_raw("#{api_path}/list.pdf", api_params(**params))
       end
 
       private
 
       def api_params(**params)
-        params.compact.transform_keys { |key| key.to_s.gsub(/_([a-z])/) { Regexp.last_match(1).upcase } }
+        camelize_keys(params.compact)
+      end
+
+      def camelize_keys(params)
+        params.transform_keys { |key| key.to_s.gsub(/_([a-z])/) { Regexp.last_match(1).upcase } }
       end
 
       def csv(values)
