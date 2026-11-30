@@ -82,6 +82,12 @@ CashCtrl::Account.create(number: "1000", name: "Cash", category_id: 1)
 CashCtrl::Account.update(id: 1, name: "Updated Name")
 ```
 
+`update` reads the record first and sends your changes merged over its current values, so fields you leave out keep their value. It returns the reloaded record, or the record with `errors` if CashCtrl rejected it. `update!` raises `CashCtrl::ValidationError` instead. To send exactly the fields you pass and nothing else, use `replace`:
+
+```ruby
+CashCtrl::Account.replace(id: 1, number: "1000", name: "Cash", category_id: 1)
+```
+
 **Delete accounts:**
 
 ```ruby

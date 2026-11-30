@@ -104,8 +104,20 @@ module CashCtrl
         wrap_response(response)
       end
 
-      def update(id:, **params)
-        response = client.post("#{api_path}/update.json", camelize_keys({ id: id, **params }))
+      def update(id:, **changes)
+        record = find(id)
+        record.reload if record.update(normalize_attributes(changes))
+        record
+      end
+
+      def update!(id:, **changes)
+        record = find(id)
+        record.update!(normalize_attributes(changes))
+        record.reload
+      end
+
+      def replace(id:, **attributes)
+        response = client.post("#{api_path}/update.json", camelize_keys({ id: id, **attributes }))
         wrap_response(response)
       end
 
@@ -116,9 +128,9 @@ module CashCtrl
 
       def save_record(record)
         if record.new_record?
-          client.post("#{api_path}/create.json", record.api_attributes)
+          client.post("#{api_path}/create.json", record_attributes(record))
         else
-          client.post("#{api_path}/update.json", { "id" => record.id, **record.api_attributes })
+          client.post("#{api_path}/update.json", { "id" => record.id, **record_attributes(record) })
         end
       end
 
@@ -146,6 +158,10 @@ module CashCtrl
 
       def normalize_attributes(attributes)
         attributes
+      end
+
+      def record_attributes(record)
+        record.api_attributes
       end
 
       def api_params(**params)

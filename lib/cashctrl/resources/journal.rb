@@ -24,6 +24,12 @@ module CashCtrl
 
       private
 
+      def record_attributes(record)
+        attributes = super
+        attributes.delete("items") if Array(record.items).empty?
+        attributes
+      end
+
       def normalize_attributes(attributes)
         attributes = attributes.transform_keys(&:to_sym)
         debit = attributes.delete(:debit)

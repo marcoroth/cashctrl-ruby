@@ -67,13 +67,15 @@ class CustomFieldTest < Minitest::Spec
     end
 
     it "updates custom field" do
-      stub_cashctrl_request(:post, "customfield/update.json",
-        response_body: { "success" => true }
-      )
+      stub_cashctrl_request(:get, "customfield/read.json", response_body: { "success" => true, "data" => { "id" => 1, "name" => "Field" } })
+      update = stub_request(:post, "https://testorg.cashctrl.com/api/v1/customfield/update.json")
+               .with(body: hash_including({ "id" => "1", "name" => "Updated Field" }))
+               .to_return(status: 200, body: { "success" => true }.to_json, headers: { "Content-Type" => "application/json" })
 
       result = CashCtrl::CustomField.update(id: 1, name: "Updated Field")
 
-      assert result["success"]
+      assert_instance_of CashCtrl::Models::CustomField, result
+      assert_requested update
     end
 
     it "reorders custom fields" do

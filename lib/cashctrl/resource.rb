@@ -283,6 +283,7 @@ module CashCtrl
 
     def serialize_value(value)
       case value
+      when nil then ""
       when DateTime, Time then value.strftime("%Y-%m-%d %H:%M:%S")
       when Date then value.iso8601
       when BigDecimal then value.to_s("F")
