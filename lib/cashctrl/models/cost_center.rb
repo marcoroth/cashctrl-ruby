@@ -10,6 +10,8 @@ module CashCtrl
       attribute :number, type: :string
       attribute :name, type: :string
       attribute :notes, type: :string
+      belongs_to :category, resource: "Account::CostCenter::Category"
+      nested :attachments, model: "Attachment"
     end
   end
 end

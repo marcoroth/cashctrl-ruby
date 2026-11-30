@@ -24,10 +24,33 @@ module CashCtrl
       @attributes ||= {}
     end
 
+    def self.belongs_to(name, resource:, foreign_key: :"#{name}_id")
+      associations[name.to_sym] = { resource: resource, foreign_key: foreign_key.to_sym }
+
+      define_method(name) do
+        read_association(name.to_sym)
+      end
+
+      define_method("#{name}=") do |record|
+        write_association(name.to_sym, record)
+      end
+    end
+
+    def self.associations
+      @associations ||= {}
+    end
+
+    def self.nested(name, model:)
+      define_method(name) do
+        read_nested(name.to_sym, model)
+      end
+    end
+
     def self.inherited(subclass)
       super
 
       subclass.instance_variable_set(:@attributes, attributes.dup)
+      subclass.instance_variable_set(:@associations, associations.dup)
     end
 
     def self.from_response(response, resource: nil)
@@ -46,8 +69,9 @@ module CashCtrl
     attr_reader :raw_data, :response
     attr_accessor :resource
 
-    def initialize(attributes = {}, resource: nil)
+    def initialize(attributes = {}, resource: nil, client: nil)
       @resource = resource
+      @client = client
       @destroyed = false
       @saved_changes = {}
       load_attributes(attributes)
@@ -67,7 +91,13 @@ module CashCtrl
     end
 
     def assign_attributes(new_attributes)
-      new_attributes.each { |key, value| write_attribute(key, value) }
+      new_attributes.each do |key, value|
+        if self.class.associations.key?(key.to_sym)
+          write_association(key.to_sym, value)
+        else
+          write_attribute(key, value)
+        end
+      end
     end
 
     alias attributes= assign_attributes
@@ -99,6 +129,15 @@ module CashCtrl
 
     def errors
       @errors ||= Errors.new
+    end
+
+    def association(name)
+      options = self.class.associations.fetch(name.to_sym) { raise ArgumentError, "Unknown association: #{name}" }
+      Resources.const_get(options[:resource]).with_client(association_client)
+    end
+
+    def association_client
+      @client || resource&.client || CashCtrl.client
     end
 
     def children
@@ -241,6 +280,8 @@ module CashCtrl
 
     def load_attributes(attributes)
       @children = nil
+      @association_cache = {}
+      @nested_cache = {}
       @raw_data = attributes.dup.freeze
       @attributes = {}
       @changes = {}
@@ -272,6 +313,36 @@ module CashCtrl
       end
     end
 
+    def read_association(name)
+      id = self[self.class.associations[name][:foreign_key]]
+      return nil if id.nil? || id.to_i.zero?
+
+      cached = @association_cache[name]
+      return cached if cached && cached.id == id.to_i
+
+      @association_cache[name] = association(name).find(id.to_i)
+    rescue NotFoundError
+      nil
+    end
+
+    def write_association(name, record)
+      write_attribute(self.class.associations[name][:foreign_key], record.is_a?(Resource) ? record.id : record)
+      @association_cache[name] = record if record.is_a?(Resource)
+    end
+
+    def read_nested(name, model)
+      raw = self[name]
+      raw = JSON.parse(raw) if raw.is_a?(String)
+      cached = @nested_cache[name]
+      return cached.last if cached && cached.first.equal?(raw)
+
+      records = Array(raw).map do |item|
+        item.is_a?(Resource) ? item : Models.const_get(model).new(item, client: association_client)
+      end
+      @nested_cache[name] = [raw, records]
+      records
+    end
+
     def attribute?(name)
       snake_key = name.to_sym
       self.class.attributes.key?(snake_key) || @extra_attributes.key?(snake_key)
@@ -293,6 +364,7 @@ module CashCtrl
       when Date then value.iso8601
       when BigDecimal then value.to_s("F")
       when LocalizedString then value.raw
+      when Array then value.map { |item| item.is_a?(Resource) ? item.to_h : item }
       else value
       end
     end

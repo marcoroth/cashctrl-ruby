@@ -25,6 +25,12 @@ account:
     is_inactive: { type: boolean }
     is_in_salary_type: { type: boolean, readonly: true }
     is_bank_account: { type: boolean, readonly: true }
+  belongs_to:
+    category: { resource: Account::Category }
+    tax: { resource: Tax }
+    currency: { resource: Currency }
+  nested:
+    attachments: { model: attachment }
 
 person:
   attributes:
@@ -90,6 +96,12 @@ person:
     is_family: { type: boolean }
     is_auto_fill_responsible_person: { type: boolean }
     is_inactive: { type: boolean }
+  belongs_to:
+    category: { resource: Person::Category }
+    superior: { resource: Person }
+    location: { resource: Location }
+  nested:
+    attachments: { model: attachment }
 
 currency:
   attributes:
@@ -111,6 +123,8 @@ tax:
     account_id: { type: integer }
     account_name: { type: string, readonly: true }
     is_inactive: { type: boolean }
+  belongs_to:
+    account: { resource: Account }
 
 journal:
   attributes:
@@ -161,6 +175,16 @@ journal:
     imported: { type: datetime, readonly: true }
     imported_by: { type: string, readonly: true }
     is_recurring: { type: boolean, readonly: true }
+  belongs_to:
+    debit: { resource: Account }
+    credit: { resource: Account }
+    associate: { resource: Person }
+    tax: { resource: Tax }
+    currency: { resource: Currency }
+    order: { resource: Order }
+  nested:
+    items: { model: journal_item }
+    attachments: { model: attachment }
 
 order:
   attributes:
@@ -200,6 +224,15 @@ order:
     notify_user_id: { type: integer }
     notify_email: { type: string }
     is_recurring: { type: boolean, readonly: true }
+  belongs_to:
+    category: { resource: Order::Category }
+    associate: { resource: Person }
+    responsible_person: { resource: Person }
+    currency: { resource: Currency }
+    rounding: { resource: Rounding }
+  nested:
+    items: { model: order_item }
+    attachments: { model: attachment }
 
 fiscal_period:
   attributes:
@@ -232,6 +265,8 @@ rounding:
     account_name: { type: string, readonly: true }
     mode: { type: string }
     value: { type: decimal }
+  belongs_to:
+    account: { resource: Account }
 
 sequence_number:
   attributes:
@@ -261,6 +296,8 @@ file:
     height: { type: integer, readonly: true }
     notes: { type: string }
     is_archived: { type: boolean, readonly: true }
+  belongs_to:
+    category: { resource: File::Category }
 
 article:
   attributes:
@@ -294,6 +331,16 @@ article:
     is_purchase_price_gross: { type: boolean }
     is_sales_price_gross: { type: boolean }
     is_inactive: { type: boolean }
+  belongs_to:
+    category: { resource: Inventory::Article::Category }
+    unit: { resource: Inventory::Unit }
+    sales_account: { resource: Account }
+    purchase_account: { resource: Account }
+    sales_tax: { resource: Tax }
+    purchase_tax: { resource: Tax }
+    currency: { resource: Currency }
+  nested:
+    attachments: { model: attachment }
 
 asset:
   attributes:
@@ -319,6 +366,13 @@ asset:
     notes: { type: string }
     attachment_count: { type: integer, readonly: true }
     is_inactive: { type: boolean }
+  belongs_to:
+    category: { resource: Inventory::Asset::Category }
+    account_asset: { resource: Account }
+    account_depreciation: { resource: Account }
+    account_expense: { resource: Account }
+  nested:
+    attachments: { model: attachment }
 
 unit:
   attributes:
@@ -390,6 +444,10 @@ bank:
     iban: { type: string }
     bic: { type: string }
     qr_iban: { type: string }
+  belongs_to:
+    account: { resource: Account }
+  nested:
+    attachments: { model: attachment }
 
 cost_center:
   attributes:
@@ -398,6 +456,10 @@ cost_center:
     number: { type: string }
     name: { type: string }
     notes: { type: string }
+  belongs_to:
+    category: { resource: Account::CostCenter::Category }
+  nested:
+    attachments: { model: attachment }
 
 title:
   attributes:
@@ -510,6 +572,8 @@ salary_certificate:
     template_id: { type: integer }
     year: { type: integer }
     values: { type: json }
+  belongs_to:
+    person: { resource: Person }
 
 salary_document:
   attributes:
@@ -557,6 +621,10 @@ salary_statement:
     status: { type: string }
     total_gross: { type: decimal, readonly: true }
     total_net: { type: decimal, readonly: true }
+  belongs_to:
+    person: { resource: Person }
+  nested:
+    attachments: { model: attachment }
 
 salary_status:
   attributes:
@@ -600,3 +668,42 @@ certificate_template:
     name: { type: string }
     year: { type: integer }
     fields: { type: json }
+
+journal_item:
+  attributes:
+    account_id: { type: integer }
+    debit: { type: decimal }
+    credit: { type: decimal }
+    description: { type: string }
+    tax_id: { type: integer }
+    associate_id: { type: integer }
+    amount: { type: decimal, readonly: true }
+  belongs_to:
+    account: { resource: Account }
+    tax: { resource: Tax }
+    associate: { resource: Person }
+
+order_item:
+  attributes:
+    account_id: { type: integer }
+    tax_id: { type: integer }
+    unit_id: { type: integer }
+    name: { type: string }
+    description: { type: string }
+    article_nr: { type: string }
+    quantity: { type: decimal }
+    unit_price: { type: decimal }
+    discount_percentage: { type: decimal }
+    type: { type: string }
+  belongs_to:
+    account: { resource: Account }
+    tax: { resource: Tax }
+    unit: { resource: Inventory::Unit }
+
+attachment:
+  attributes:
+    file_id: { type: integer }
+    name: { type: string }
+    mime_type: { type: string }
+  belongs_to:
+    file: { resource: File }

@@ -18,7 +18,7 @@ module CashCtrl
     end
 
     def where(conditions = {}, **kwargs)
-      conditions = conditions.merge(kwargs)
+      conditions = resolve_associations(conditions.merge(kwargs))
       raw_filter = conditions.delete(:filter) || conditions.delete("filter")
       list_params, field_filters = conditions.partition { |key, _value| resource.list_param?(key) }.map(&:to_h)
 
@@ -196,6 +196,16 @@ module CashCtrl
       records = []
       in_batches { |batch| records.concat(batch) }
       records
+    end
+
+    def resolve_associations(conditions)
+      associations = resource.model_class.associations
+
+      conditions.to_h do |key, value|
+        association = associations[key.to_sym]
+        key = association[:foreign_key] if association
+        [key, value.is_a?(Resource) ? value.id : value]
+      end
     end
 
     def filters_for(conditions)

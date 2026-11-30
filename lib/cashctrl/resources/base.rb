@@ -185,7 +185,14 @@ module CashCtrl
       private
 
       def normalize_attributes(attributes)
-        attributes
+        associations = model_class.associations
+
+        attributes.to_h do |key, value|
+          association = associations[key.to_sym]
+          next [key, value] unless association
+
+          [association[:foreign_key], value.is_a?(Resource) ? value.id : value]
+        end
       end
 
       def record_attributes(record)

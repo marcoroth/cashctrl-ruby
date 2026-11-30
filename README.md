@@ -609,6 +609,58 @@ journal = CashCtrl::Journal.find(123)
 journal.attach("receipts/2026-11-invoice.pdf", 42)
 ```
 
+### Associations
+
+Foreign keys have readers that load the associated record on first access, from the same client, and keep it until the key changes or the record is reloaded. An empty or missing key returns `nil`.
+
+```ruby
+journal = CashCtrl::Journal.find(9)
+journal.debit            # => #<CashCtrl::Models::Account number: "6500", ...>
+journal.credit
+journal.associate        # => the person, or nil
+journal.currency
+journal.tax
+
+order = CashCtrl::Order.find(3)
+order.associate
+order.category           # bound to CashCtrl::Order::Category
+
+person = CashCtrl::Person.find(7)
+person.category          # bound to CashCtrl::Person::Category
+person.superior
+```
+
+Categories are bound to the category resource of their record, so `person.category.children` and `person.category.save` use the person categories.
+
+**Assigning records:**
+
+```ruby
+journal.debit = CashCtrl::Account.find_by_number("6500") # sets debit_id
+journal.save
+
+CashCtrl::Order.create(associate: ada, category: invoices, date: "2028-01-15", items: [...])
+CashCtrl::Order.where(associate: ada)
+```
+
+**Nested records:**
+
+Journal and order items and attachments are typed records with their own associations:
+
+```ruby
+journal.items.each do |item|
+  puts "#{item.account.number} #{item.debit} #{item.credit} #{item.description}"
+end
+
+order.items.first.unit_price
+order.items.first.account
+order.items.first.unit
+
+journal.attachments.first.name
+journal.attachments.first.file # => the CashCtrl::Models::File
+```
+
+Updating a record resends its items as CashCtrl returned them. To replace them, assign new items as hashes or `CashCtrl::Models::JournalItem` / `CashCtrl::Models::OrderItem` records.
+
 ### Localized Strings (i18n)
 
 CashCtrl returns multi-language strings in XML format. These are automatically parsed into `LocalizedString` objects.

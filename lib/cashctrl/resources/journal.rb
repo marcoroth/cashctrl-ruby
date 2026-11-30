@@ -36,7 +36,7 @@ module CashCtrl
         credit = attributes.delete(:credit)
         attributes[:debit_id] = resolve_account_id(debit) if debit
         attributes[:credit_id] = resolve_account_id(credit) if credit
-        attributes
+        super
       end
 
       def resolve_account_id(account)

@@ -52,6 +52,14 @@ module CashCtrl
       attribute :imported, type: :datetime, readonly: true
       attribute :imported_by, type: :string, readonly: true
       attribute :is_recurring, type: :boolean, readonly: true
+      belongs_to :debit, resource: "Account"
+      belongs_to :credit, resource: "Account"
+      belongs_to :associate, resource: "Person"
+      belongs_to :tax, resource: "Tax"
+      belongs_to :currency, resource: "Currency"
+      belongs_to :order, resource: "Order"
+      nested :items, model: "JournalItem"
+      nested :attachments, model: "Attachment"
     end
   end
 end

@@ -14,6 +14,7 @@ module CashCtrl
       attribute :height, type: :integer, readonly: true
       attribute :notes, type: :string
       attribute :is_archived, type: :boolean, readonly: true
+      belongs_to :category, resource: "File::Category"
     end
   end
 end

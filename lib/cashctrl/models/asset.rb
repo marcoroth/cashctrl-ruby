@@ -27,6 +27,11 @@ module CashCtrl
       attribute :notes, type: :string
       attribute :attachment_count, type: :integer, readonly: true
       attribute :is_inactive, type: :boolean
+      belongs_to :category, resource: "Inventory::Asset::Category"
+      belongs_to :account_asset, resource: "Account"
+      belongs_to :account_depreciation, resource: "Account"
+      belongs_to :account_expense, resource: "Account"
+      nested :attachments, model: "Attachment"
     end
   end
 end
