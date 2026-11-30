@@ -43,112 +43,71 @@ module CashCtrl
       raise Error.new("Upload failed: #{response.status}", response: response)
     end
 
-    def accounts
-      Resources::Account.new(self)
-    end
+    RESOURCES = {
+      accounts: "Account",
+      account_banks: "Account::Bank",
+      account_categories: "Account::Category",
+      account_cost_centers: "Account::CostCenter",
+      account_cost_center_categories: "Account::CostCenter::Category",
+      currencies: "Currency",
+      custom_fields: "CustomField",
+      custom_field_groups: "CustomField::Group",
+      files: "File",
+      file_categories: "File::Category",
+      fiscal_periods: "FiscalPeriod",
+      fiscal_period_tasks: "FiscalPeriod::Task",
+      history: "History",
+      inventory_articles: "Inventory::Article",
+      inventory_article_categories: "Inventory::Article::Category",
+      inventory_article_imports: "Inventory::Article::Import",
+      inventory_assets: "Inventory::Asset",
+      inventory_asset_categories: "Inventory::Asset::Category",
+      inventory_units: "Inventory::Unit",
+      journals: "Journal",
+      journal_imports: "Journal::Import",
+      journal_import_entries: "Journal::Import::Entry",
+      locations: "Location",
+      orders: "Order",
+      order_book_entries: "Order::BookEntry",
+      order_categories: "Order::Category",
+      order_documents: "Order::Document",
+      order_layouts: "Order::Layout",
+      order_payments: "Order::Payment",
+      organization: "Organization",
+      people: "Person",
+      person_categories: "Person::Category",
+      person_imports: "Person::Import",
+      person_titles: "Person::Title",
+      reports: "Report",
+      report_collections: "Report::Collection",
+      report_elements: "Report::Element",
+      roundings: "Rounding",
+      salary_book_entries: "Salary::BookEntry",
+      salary_categories: "Salary::Category",
+      salary_certificates: "Salary::Certificate",
+      salary_certificate_documents: "Salary::Certificate::Document",
+      salary_certificate_templates: "Salary::Certificate::Template",
+      salary_documents: "Salary::Document",
+      salary_fields: "Salary::Field",
+      salary_insurance_types: "Salary::Insurance::Type",
+      salary_layouts: "Salary::Layout",
+      salary_payments: "Salary::Payment",
+      salary_settings: "Salary::Setting",
+      salary_statements: "Salary::Statement",
+      salary_statuses: "Salary::Status",
+      salary_sums: "Salary::Sum",
+      salary_templates: "Salary::Template",
+      salary_types: "Salary::Type",
+      sequence_numbers: "SequenceNumber",
+      settings: "Setting",
+      taxes: "Tax",
+      texts: "Text",
+    }.freeze
 
-    def account_categories
-      Resources::Account::Category.new(self)
-    end
-
-    def account_cost_centers
-      Resources::Account::CostCenter.new(self)
-    end
-
-    def bank_accounts
-      Resources::Account::Bank.new(self)
-    end
-
-    def currencies
-      Resources::Currency.new(self)
-    end
-
-    def custom_fields
-      Resources::CustomField.new(self)
-    end
-
-    def files
-      Resources::CashCtrlFile.new(self)
-    end
-
-    def file_categories
-      Resources::CashCtrlFile::Category.new(self)
-    end
-
-    def fiscal_periods
-      Resources::FiscalPeriod.new(self)
-    end
-
-    def inventory_articles
-      Resources::Inventory::Article.new(self)
-    end
-
-    def inventory_assets
-      Resources::Inventory::Asset.new(self)
-    end
-
-    def inventory_units
-      Resources::Inventory::Unit.new(self)
-    end
-
-    def journal_entries
-      Resources::Journal.new(self)
-    end
-
-    def locations
-      Resources::Location.new(self)
-    end
-
-    def orders
-      Resources::Order.new(self)
-    end
-
-    def order_categories
-      Resources::Order::Category.new(self)
-    end
-
-    def order_documents
-      Resources::Order::Document.new(self)
-    end
-
-    def organization
-      Resources::Organization.new(self)
-    end
-
-    def persons
-      Resources::Person.new(self)
-    end
-
-    def person_categories
-      Resources::Person::Category.new(self)
-    end
-
-    def person_titles
-      Resources::Person::Title.new(self)
-    end
-
-    def reports
-      Resources::Report.new(self)
-    end
-
-    def roundings
-      Resources::Rounding.new(self)
-    end
-
-    def sequence_numbers
-      Resources::SequenceNumber.new(self)
-    end
-
-    def settings
-      Resources::Setting.new(self)
-    end
-
-    def taxes
-      Resources::Tax.new(self)
-    end
-
-    def texts
-      Resources::Text.new(self)
+    RESOURCES.each do |name, resource|
+      define_method(name) do
+        Resources.const_get(resource).new(self)
+      end
     end
 
     private

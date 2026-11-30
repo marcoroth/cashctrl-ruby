@@ -49,8 +49,8 @@ module CashCtrl
         lines << ""
 
         content = lines.join("\n")
-        file_path = File.join(@output_dir, "#{resource_name}.rb")
-        File.write(file_path, content)
+        file_path = ::File.join(@output_dir, "#{resource_name}.rb")
+        ::File.write(file_path, content)
         puts "Generated #{file_path}"
       end
 
@@ -66,8 +66,8 @@ module CashCtrl
         end
         lines << ""
 
-        file_path = File.join(@output_dir, "loader.rb")
-        File.write(file_path, lines.join("\n"))
+        file_path = ::File.join(@output_dir, "loader.rb")
+        ::File.write(file_path, lines.join("\n"))
         puts "Generated #{file_path}"
       end
 

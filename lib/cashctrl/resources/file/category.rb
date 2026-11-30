@@ -2,7 +2,7 @@
 
 module CashCtrl
   module Resources
-    class CashCtrlFile
+    class File
       class Category < Base
         api_path "file/category"
         model_class Models::Category

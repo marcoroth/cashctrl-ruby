@@ -108,7 +108,10 @@ module CashCtrl
   Account = Resources::Account
   Currency = Resources::Currency
   CustomField = Resources::CustomField
+  File = Resources::File
   FiscalPeriod = Resources::FiscalPeriod
+  History = Resources::History
+  Inventory = Resources::Inventory
   Journal = Resources::Journal
   Location = Resources::Location
   Order = Resources::Order
@@ -116,6 +119,7 @@ module CashCtrl
   Person = Resources::Person
   Report = Resources::Report
   Rounding = Resources::Rounding
+  Salary = Resources::Salary
   SequenceNumber = Resources::SequenceNumber
   Setting = Resources::Setting
   Tax = Resources::Tax
