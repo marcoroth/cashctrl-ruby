@@ -3,6 +3,8 @@
 module CashCtrl
   module Resources
     class Order < Base
+      include Attachments
+
       api_path "order"
       model_class Models::Order
 
@@ -38,10 +40,6 @@ module CashCtrl
 
       def dossier_remove(group_id:, ids:)
         client.post("#{api_path}/dossier_remove.json", groupId: group_id, ids: csv(ids))
-      end
-
-      def update_attachments(id:, file_ids:)
-        client.post("#{api_path}/update_attachments.json", id: id, fileIds: csv(file_ids))
       end
     end
   end

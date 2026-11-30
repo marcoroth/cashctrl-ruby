@@ -25,10 +25,20 @@ module CashCtrl
         CashCtrl.client
       end
 
+      def self.with_client(client)
+        resource = allocate
+        resource.send(:initialize, client)
+        resource
+      end
+
+      def self.new(attributes = {}, **)
+        with_client(client).build(attributes, **)
+      end
+
       def self.method_missing(name, ...)
         return super unless public_method_defined?(name)
 
-        new(client).public_send(name, ...)
+        with_client(client).public_send(name, ...)
       end
 
       def self.respond_to_missing?(name, include_private = false)
@@ -49,9 +59,13 @@ module CashCtrl
         self.class.model_class
       end
 
+      def build(attributes = {}, **kwargs)
+        model_class.new(camelize_keys(normalize_attributes(attributes.merge(kwargs))), resource: self)
+      end
+
       def list(**params)
         response = client.get("#{api_path}/list.json", api_params(**params))
-        Collection.from_response(response, resource_class: model_class)
+        Collection.from_response(response, resource_class: model_class, resource: self)
       end
 
       def all(**params)
@@ -71,12 +85,14 @@ module CashCtrl
           break if page.size < page_size || data.size >= response["total"].to_i
         end
 
-        Collection.from_response(response.merge("data" => data, "total" => data.size), resource_class: model_class)
+        Collection.from_response(
+          response.merge("data" => data, "total" => data.size), resource_class: model_class, resource: self
+        )
       end
 
       def read(id:)
         response = client.get("#{api_path}/read.json", id: id)
-        model_class.from_response(response)
+        model_class.from_response(response, resource: self)
       end
 
       def find(id)
@@ -84,7 +100,7 @@ module CashCtrl
       end
 
       def create(**params)
-        response = client.post("#{api_path}/create.json", camelize_keys(params))
+        response = client.post("#{api_path}/create.json", camelize_keys(normalize_attributes(params)))
         wrap_response(response)
       end
 
@@ -96,6 +112,14 @@ module CashCtrl
       def delete(ids:)
         ids_param = Array(ids).join(",")
         client.post("#{api_path}/delete.json", ids: ids_param)
+      end
+
+      def save_record(record)
+        if record.new_record?
+          client.post("#{api_path}/create.json", record.api_attributes)
+        else
+          client.post("#{api_path}/update.json", { "id" => record.id, **record.api_attributes })
+        end
       end
 
       def first
@@ -120,6 +144,10 @@ module CashCtrl
 
       private
 
+      def normalize_attributes(attributes)
+        attributes
+      end
+
       def api_params(**params)
         camelize_keys(params.compact)
       end
@@ -136,9 +164,9 @@ module CashCtrl
         return response unless response.is_a?(Hash) && response["data"]
 
         if response["data"].is_a?(Array)
-          Collection.from_response(response, resource_class: model_class)
+          Collection.from_response(response, resource_class: model_class, resource: self)
         else
-          model_class.from_response(response["data"])
+          model_class.from_response(response["data"], resource: self)
         end
       end
     end

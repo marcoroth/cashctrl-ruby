@@ -19,6 +19,7 @@ module CashCtrl
 
   class ValidationError < Error
     attr_reader :errors
+    attr_accessor :record
 
     def initialize(message = nil, errors: [], response: nil)
       @errors = errors

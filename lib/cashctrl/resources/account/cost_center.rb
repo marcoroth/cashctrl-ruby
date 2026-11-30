@@ -4,6 +4,8 @@ module CashCtrl
   module Resources
     class Account
       class CostCenter < Base
+        include Attachments
+
         api_path "account/costcenter"
         model_class Models::CostCenter
 
@@ -17,11 +19,6 @@ module CashCtrl
         def categorize(ids:, target:)
           ids_param = Array(ids).join(",")
           client.post("#{api_path}/categorize.json", ids: ids_param, target: target)
-        end
-
-        def update_attachments(id:, file_ids:)
-          file_ids_param = Array(file_ids).join(",")
-          client.post("#{api_path}/update_attachments.json", id: id, fileIds: file_ids_param)
         end
       end
     end

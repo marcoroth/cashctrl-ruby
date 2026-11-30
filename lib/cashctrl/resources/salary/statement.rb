@@ -4,6 +4,8 @@ module CashCtrl
   module Resources
     module Salary
       class Statement < Base
+        include Attachments
+
         api_path "salary/statement"
         model_class Models::SalaryStatement
 
@@ -33,10 +35,6 @@ module CashCtrl
             recalculate: recalculate
           )
           client.post("#{api_path}/calculate.json", params)
-        end
-
-        def update_attachments(id:, file_ids:)
-          client.post("#{api_path}/update_attachments.json", id: id, fileIds: csv(file_ids))
         end
       end
     end

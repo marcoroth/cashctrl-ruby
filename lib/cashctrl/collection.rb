@@ -6,7 +6,7 @@ module CashCtrl
 
     attr_reader :data, :total, :summary, :properties, :resource_class
 
-    def self.from_response(response, resource_class: Resource)
+    def self.from_response(response, resource_class: Resource, resource: nil)
       data = response.is_a?(Array) ? response : (response["data"] || [])
 
       new(
@@ -14,13 +14,14 @@ module CashCtrl
         total: response.is_a?(Hash) ? response["total"] : nil,
         summary: response.is_a?(Hash) ? response["summary"] : nil,
         properties: response.is_a?(Hash) ? response["properties"] : nil,
-        resource_class: resource_class
+        resource_class: resource_class,
+        resource: resource
       )
     end
 
-    def initialize(data:, total: nil, summary: nil, properties: nil, resource_class: Resource)
+    def initialize(data:, total: nil, summary: nil, properties: nil, resource_class: Resource, resource: nil)
       @resource_class = resource_class
-      @data = data.map { |item| resource_class.from_response(item) }
+      @data = data.map { |item| resource_class.from_response(item, resource: resource) }
       @total = total || @data.size
       @summary = summary
       @properties = properties

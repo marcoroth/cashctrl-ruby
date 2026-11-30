@@ -16,7 +16,7 @@ module CashCtrl
       return if readonly
 
       define_method("#{name}=") do |value|
-        @attributes[name.to_sym] = value
+        write_attribute(name, value)
       end
     end
 
@@ -30,11 +30,11 @@ module CashCtrl
       subclass.instance_variable_set(:@attributes, attributes.dup)
     end
 
-    def self.from_response(response)
+    def self.from_response(response, resource: nil)
       return nil if response.nil?
 
       data = response.is_a?(Hash) && response.key?("data") ? response["data"] : response
-      new(data)
+      new(data, resource: resource)
     end
 
     attribute :id, type: :integer, readonly: true
@@ -43,43 +43,136 @@ module CashCtrl
     attribute :last_updated, type: :datetime, readonly: true
     attribute :last_updated_by, type: :string, readonly: true
 
-    attr_reader :raw_data
+    attr_reader :raw_data, :response
+    attr_accessor :resource
 
-    def initialize(attributes = {})
-      @raw_data = attributes.dup.freeze
-      @attributes = {}
-      @original_attributes = attributes.transform_keys { |k| underscore(k.to_s).to_sym }
-
-      self.class.attributes.each do |name, meta|
-        camel_key = camelize(name.to_s)
-        snake_key = name.to_sym
-
-        value = attributes[camel_key] || attributes[camel_key.to_sym] || attributes[snake_key.to_s] || attributes[snake_key]
-
-        @attributes[snake_key] = coerce_value(value, meta[:type])
-      end
-
-      @extra_attributes = {}
-
-      attributes.each do |key, value|
-        snake_key = underscore(key.to_s).to_sym
-
-        @extra_attributes[snake_key] = value unless self.class.attributes.key?(snake_key)
-      end
+    def initialize(attributes = {}, resource: nil)
+      @resource = resource
+      @destroyed = false
+      @saved_changes = {}
+      load_attributes(attributes)
     end
 
     def [](key)
       snake_key = underscore(key.to_s).to_sym
-      @attributes[snake_key] || @extra_attributes[snake_key]
+      @attributes.key?(snake_key) ? @attributes[snake_key] : @extra_attributes[snake_key]
     end
 
     def []=(key, value)
-      snake_key = underscore(key.to_s).to_sym
-      if self.class.attributes.key?(snake_key)
-        @attributes[snake_key] = value
-      else
-        @extra_attributes[snake_key] = value
-      end
+      write_attribute(key, value)
+    end
+
+    def attributes
+      @attributes.merge(@extra_attributes).transform_keys(&:to_s)
+    end
+
+    def assign_attributes(new_attributes)
+      new_attributes.each { |key, value| write_attribute(key, value) }
+    end
+
+    alias attributes= assign_attributes
+
+    def changed?
+      @changes.any?
+    end
+
+    def changed
+      @changes.keys.map(&:to_s)
+    end
+
+    def changes
+      @changes.transform_keys(&:to_s)
+    end
+
+    def saved_changes
+      @saved_changes.transform_keys(&:to_s)
+    end
+
+    def attribute_changed?(name)
+      @changes.key?(underscore(name.to_s).to_sym)
+    end
+
+    def attribute_was(name)
+      snake_key = underscore(name.to_s).to_sym
+      @changes.key?(snake_key) ? @changes[snake_key].first : self[snake_key]
+    end
+
+    def errors
+      @errors ||= Errors.new
+    end
+
+    def new_record?
+      id.nil?
+    end
+
+    def persisted?
+      !new_record? && !destroyed?
+    end
+
+    def destroyed?
+      @destroyed
+    end
+
+    def save
+      save!
+    rescue ValidationError
+      false
+    end
+
+    def save!
+      errors.clear
+      response = bound_resource.save_record(self)
+      @attributes[:id] = response["insertId"].to_i if new_record? && response["insertId"]
+      @response = response
+      changes_applied
+      true
+    rescue ValidationError => e
+      errors.add_api_errors(e)
+      e.record = self
+      raise
+    end
+
+    def update(new_attributes = {}, **kwargs)
+      assign_attributes(new_attributes.merge(kwargs))
+      save
+    end
+
+    def update!(new_attributes = {}, **kwargs)
+      assign_attributes(new_attributes.merge(kwargs))
+      save!
+    end
+
+    def destroy
+      errors.clear
+      @response = bound_resource.delete(ids: id)
+      @destroyed = true
+      self
+    rescue ValidationError => e
+      errors.add_api_errors(e)
+      false
+    end
+
+    def reload
+      fresh = bound_resource.read(id: id)
+      load_attributes(fresh.raw_data)
+      errors.clear
+      self
+    end
+
+    def attach(*files)
+      raise Error, "#{bound_resource.class.name} does not support attachments" unless bound_resource.respond_to?(:attach)
+
+      @response = bound_resource.attach(id, *files)
+      reload
+    end
+
+    def api_attributes
+      writable = self.class.attributes.reject { |_name, meta| meta[:readonly] }.keys
+      values = @attributes.slice(*writable).merge(@extra_attributes.slice(*@changes.keys))
+
+      values
+        .reject { |name, value| value.nil? && !@changes.key?(name) }
+        .to_h { |name, value| [camelize(name.to_s), serialize_value(value)] }
     end
 
     def to_h
@@ -106,12 +199,10 @@ module CashCtrl
       "#<#{self.class.name} #{attrs}>"
     end
 
-    def persisted?
-      !id.nil?
-    end
-
     def ==(other)
-      other.is_a?(self.class) && id == other.id
+      return true if equal?(other)
+
+      other.is_a?(self.class) && !id.nil? && id == other.id
     end
 
     alias eql? ==
@@ -121,10 +212,15 @@ module CashCtrl
     end
 
     def method_missing(method_name, *args)
-      snake_key = method_name.to_s.delete_suffix("=").to_sym
+      name = method_name.to_s
+      snake_key = name.delete_suffix("=").to_sym
 
-      if method_name.to_s.end_with?("=")
-        @extra_attributes[snake_key] = args.first
+      if name.end_with?("_changed?") && attribute?(name.delete_suffix("_changed?"))
+        attribute_changed?(name.delete_suffix("_changed?"))
+      elsif name.end_with?("_was") && attribute?(name.delete_suffix("_was"))
+        attribute_was(name.delete_suffix("_was"))
+      elsif name.end_with?("=")
+        write_attribute(snake_key, args.first)
       elsif @extra_attributes.key?(snake_key)
         coerce_dynamic_value(@extra_attributes[snake_key])
       elsif @original_attributes.key?(snake_key)
@@ -133,11 +229,67 @@ module CashCtrl
     end
 
     def respond_to_missing?(method_name, include_private = false)
-      snake_key = method_name.to_s.delete_suffix("=").to_sym
-      @extra_attributes.key?(snake_key) || @original_attributes.key?(snake_key) || super
+      name = method_name.to_s.delete_suffix("=").delete_suffix("_changed?").delete_suffix("_was")
+      attribute?(name) || super
     end
 
     private
+
+    def load_attributes(attributes)
+      @raw_data = attributes.dup.freeze
+      @attributes = {}
+      @changes = {}
+      @original_attributes = attributes.transform_keys { |k| underscore(k.to_s).to_sym }
+
+      self.class.attributes.each do |name, meta|
+        @attributes[name] = coerce_value(@original_attributes[name], meta[:type])
+      end
+
+      @extra_attributes = @original_attributes.reject { |key, _value| self.class.attributes.key?(key) }
+    end
+
+    def write_attribute(key, value)
+      snake_key = underscore(key.to_s).to_sym
+      meta = self.class.attributes[snake_key]
+      value = coerce_value(value, meta[:type]) if meta
+      original = @changes.key?(snake_key) ? @changes[snake_key].first : self[snake_key]
+
+      if original == value
+        @changes.delete(snake_key)
+      else
+        @changes[snake_key] = [original, value]
+      end
+
+      if meta
+        @attributes[snake_key] = value
+      else
+        @extra_attributes[snake_key] = value
+      end
+    end
+
+    def attribute?(name)
+      snake_key = name.to_sym
+      self.class.attributes.key?(snake_key) || @extra_attributes.key?(snake_key)
+    end
+
+    def changes_applied
+      @saved_changes = @changes
+      @changes = {}
+    end
+
+    def bound_resource
+      @resource || raise(Error, "#{self.class.name} is not bound to a resource")
+    end
+
+    def serialize_value(value)
+      case value
+      when DateTime, Time then value.strftime("%Y-%m-%d %H:%M:%S")
+      when Date then value.iso8601
+      when BigDecimal then value.to_s("F")
+      when LocalizedString then value.raw
+      else value
+      end
+    end
 
     def coerce_dynamic_value(value)
       return value unless value.is_a?(String)

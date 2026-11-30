@@ -4,13 +4,10 @@ module CashCtrl
   module Resources
     class Account
       class Bank < Base
+        include Attachments
+
         api_path "account/bank"
         model_class Models::Bank
-
-        def update_attachments(id:, file_ids:)
-          file_ids_param = Array(file_ids).join(",")
-          client.post("#{api_path}/update_attachments.json", id: id, fileIds: file_ids_param)
-        end
       end
     end
   end

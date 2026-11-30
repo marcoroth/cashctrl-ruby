@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "bigdecimal"
+require "date"
 require "faraday"
 require "json"
 
@@ -106,7 +108,7 @@ module CashCtrl
 
     RESOURCES.each do |name, resource|
       define_method(name) do
-        Resources.const_get(resource).new(self)
+        Resources.const_get(resource).with_client(self)
       end
     end
 
@@ -121,6 +123,9 @@ module CashCtrl
     def encode_param(value)
       case value
       when Array, Hash then value.to_json
+      when BigDecimal then value.to_s("F")
+      when DateTime, Time then value.strftime("%Y-%m-%d %H:%M:%S")
+      when Date then value.iso8601
       else value
       end
     end
@@ -184,7 +189,8 @@ module CashCtrl
 
       if body["success"] == false
         errors = body["errors"] || []
-        message = body["message"] || errors.map { |e| [e["field"], e["message"]].compact.join(": ") }.join(", ")
+        message = body["message"] || body["errorMessage"] ||
+                  errors.map { |e| [e["field"], e["message"]].compact.join(": ") }.join(", ")
         raise ValidationError.new(message, errors: errors, response: response)
       end
 

@@ -3,27 +3,10 @@
 module CashCtrl
   module Resources
     class Journal < Base
+      include Attachments
+
       api_path "journal"
       model_class Models::Journal
-
-      def create(debit: nil, credit: nil, **params)
-        params[:debitId] = resolve_account_id(debit) if debit
-        params[:creditId] = resolve_account_id(credit) if credit
-
-        super(**params)
-      end
-
-      def update_attachments(id:, file_ids:)
-        file_ids_param = Array(file_ids).join(",")
-        client.post("#{api_path}/update_attachments.json", id: id, fileIds: file_ids_param)
-      end
-
-      def add_attachments(id:, file_ids:)
-        response = client.get("#{api_path}/read.json", id: id)
-        existing = Array(response.dig("data", "attachments")).map { |attachment| attachment["fileId"] }
-
-        update_attachments(id: id, file_ids: (existing + Array(file_ids)).uniq)
-      end
 
       def update_recurrence(id:, recurrence: nil, start_date: nil, end_date: nil, days_before: nil,
                             notify_type: nil, notify_person_id: nil, notify_user_id: nil, notify_email: nil)
@@ -41,6 +24,15 @@ module CashCtrl
 
       private
 
+      def normalize_attributes(attributes)
+        attributes = attributes.transform_keys(&:to_sym)
+        debit = attributes.delete(:debit)
+        credit = attributes.delete(:credit)
+        attributes[:debit_id] = resolve_account_id(debit) if debit
+        attributes[:credit_id] = resolve_account_id(credit) if credit
+        attributes
+      end
+
       def resolve_account_id(account)
         case account
         when Integer
@@ -48,7 +40,7 @@ module CashCtrl
         when Models::Account
           account.id
         when String
-          Account.new(client).find_by_number(account)&.id || raise(ArgumentError, "Account not found: #{account}")
+          Account.with_client(client).find_by_number(account)&.id || raise(ArgumentError, "Account not found: #{account}")
         else
           raise ArgumentError, "Invalid account: #{account.inspect}. Expected Integer, Account, or account number String."
         end
