@@ -10,6 +10,7 @@ require_relative "cashctrl/collection"
 require_relative "cashctrl/models/loader"
 
 require_relative "cashctrl/resources/base"
+require_relative "cashctrl/resources/import_session"
 
 require_relative "cashctrl/resources/account"
 require_relative "cashctrl/resources/account/bank"
@@ -36,6 +37,7 @@ require_relative "cashctrl/resources/fiscal_period/task"
 
 require_relative "cashctrl/resources/inventory/article"
 require_relative "cashctrl/resources/inventory/article/category"
+require_relative "cashctrl/resources/inventory/article/import"
 require_relative "cashctrl/resources/inventory/asset"
 require_relative "cashctrl/resources/inventory/asset/category"
 require_relative "cashctrl/resources/inventory/unit"
@@ -53,6 +55,7 @@ require_relative "cashctrl/resources/order/payment"
 
 require_relative "cashctrl/resources/person"
 require_relative "cashctrl/resources/person/category"
+require_relative "cashctrl/resources/person/import"
 require_relative "cashctrl/resources/person/title"
 
 require_relative "cashctrl/resources/report"

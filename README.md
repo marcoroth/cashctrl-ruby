@@ -183,6 +183,17 @@ CashCtrl::Person::Category.list
 CashCtrl::Person::Category.tree
 ```
 
+**Import people from a vCard, Excel or CSV file:**
+
+```ruby
+file_id = CashCtrl::Resources::CashCtrlFile.upload("contacts.vcf")
+import_id = CashCtrl::Resources::Person::Import.create(file_id: file_id)["insertId"]
+CashCtrl::Resources::Person::Import.preview(id: import_id)
+CashCtrl::Resources::Person::Import.execute(id: import_id)
+```
+
+Excel and CSV imports need a column mapping first (`mapping(id:, mapping: [{ from: "Name", to: "name" }])`, field names from `mapping_combo`). Articles work the same way through `CashCtrl::Resources::Inventory::Article::Import`.
+
 **Titles (Mr., Mrs., etc.):**
 
 ```ruby
