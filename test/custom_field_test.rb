@@ -81,7 +81,7 @@ class CustomFieldTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = CashCtrl::CustomField.reorder(ids: [3, 1, 2])
+      result = CashCtrl::CustomField.reorder(ids: [3, 1], target: 2)
 
       assert result["success"]
     end

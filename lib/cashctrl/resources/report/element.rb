@@ -40,9 +40,8 @@ module CashCtrl
             new(client).download_xml(...)
           end
 
-          def reorder(ids:)
-            ids_param = Array(ids).join(",")
-            client.post("#{api_path}/reorder.json", ids: ids_param)
+          def reorder(...)
+            new(client).reorder(...)
           end
         end
 
@@ -78,9 +77,8 @@ module CashCtrl
           client.get_raw("#{api_path}/download.xml", api_params(element_id: id, **params))
         end
 
-        def reorder(ids:)
-          ids_param = Array(ids).join(",")
-          client.post("#{api_path}/reorder.json", ids: ids_param)
+        def reorder(ids:, target:, before: nil)
+          client.post("#{api_path}/reorder.json", api_params(ids: csv(ids), target: target, before: before))
         end
       end
     end
