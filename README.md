@@ -322,17 +322,21 @@ CashCtrl::Report.tree
 
 ```ruby
 CashCtrl::Report::Collection.read(id: 1)
-CashCtrl::Report::Collection.download_pdf(id: 1)
-CashCtrl::Report::Collection.download_annual_report(id: 1)
+CashCtrl::Report::Collection.meta(id: 1, fiscal_period: 25)
+CashCtrl::Report::Collection.download_pdf(id: 1, start_date: "2028-01-01", end_date: "2028-06-30")
+CashCtrl::Report::Collection.download_annual_report(fiscal_period_id: 25)
 ```
 
 **Report elements:**
 
 ```ruby
 CashCtrl::Report::Element.read(id: 1)
-CashCtrl::Report::Element.data(id: 1)
+CashCtrl::Report::Element.data(id: 1, fiscal_period: 25)
 CashCtrl::Report::Element.download_xlsx(id: 1)
+CashCtrl::Report::Element.download_xml(id: 1)
 ```
+
+The report methods take `start_date`, `end_date`, `fiscal_period`, `language` and `sort`.
 
 #### Inventory
 
