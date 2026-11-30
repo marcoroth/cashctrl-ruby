@@ -198,15 +198,32 @@ CashCtrl::Order.create(
   categoryId: 1,
   items: [{ accountId: 100, name: "Service", unitPrice: 100 }].to_json
 )
-CashCtrl::Order.update_status(id: 1, status: "S")
+CashCtrl::Order.update_status(ids: [1, 2], status_id: 16)
+CashCtrl::Order.continue(ids: [1], category_id: 4, date: "2028-01-01")
+CashCtrl::Order.dossier(id: 1)
+CashCtrl::Order.dossier_add(group_id: 7, ids: [10, 20])
+CashCtrl::Order.update_attachments(id: 1, file_ids: [5, 6])
 ```
 
 **Order documents (PDF generation):**
 
 ```ruby
 CashCtrl::Order::Document.read(id: 1)
-CashCtrl::Order::Document.read_pdf(id: 1)
-CashCtrl::Order::Document.mail(id: 1, recipientEmail: "client@example.com")
+CashCtrl::Order::Document.read_pdf(ids: [1, 2])
+CashCtrl::Order::Document.read_zip(ids: [1, 2])
+CashCtrl::Order::Document.mail(
+  order_ids: [1],
+  mail_from: "billing@example.com",
+  mail_to: "client@example.com",
+  mail_subject: "Your invoice",
+  mail_text: "Please find your invoice attached."
+)
+```
+
+**Order payment files (pain.001):**
+
+```ruby
+CashCtrl::Order::Payment.download(order_ids: [1, 2], date: "2028-01-31")
 ```
 
 **Order categories:**

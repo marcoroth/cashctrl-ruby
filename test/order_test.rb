@@ -45,23 +45,48 @@ class OrderTest < Minitest::Spec
     end
 
     it "updates order status" do
-      stub_cashctrl_request(:post, "order/update_status.json",
-        response_body: { "success" => true }
-      )
+      stub = stub_request(:post, "https://testorg.cashctrl.com/api/v1/order/update_status.json")
+             .with(body: hash_including("ids" => "1,2", "statusId" => "16"))
+             .to_return(
+               status: 200,
+               body: { "success" => true }.to_json,
+               headers: { "Content-Type" => "application/json" }
+             )
 
-      result = CashCtrl::Order.update_status(id: 1, status: "S")
+      result = CashCtrl::Order.update_status(ids: [1, 2], status_id: 16)
 
       assert result["success"]
+      assert_requested stub
     end
 
-    it "continues recurring order" do
-      stub_cashctrl_request(:post, "order/continue.json",
-        response_body: { "success" => true, "insertId" => 789 }
-      )
+    it "updates order recurrence" do
+      stub = stub_request(:post, "https://testorg.cashctrl.com/api/v1/order/update_recurrence.json")
+             .with(body: hash_including("id" => "1", "recurrence" => "MONTHLY", "startDate" => "2028-01-01"))
+             .to_return(
+               status: 200,
+               body: { "success" => true }.to_json,
+               headers: { "Content-Type" => "application/json" }
+             )
 
-      result = CashCtrl::Order.continue(id: 1)
+      result = CashCtrl::Order.update_recurrence(id: 1, recurrence: "MONTHLY", start_date: "2028-01-01")
 
       assert result["success"]
+      assert_requested stub
+    end
+
+    it "continues orders into another category" do
+      stub = stub_request(:post, "https://testorg.cashctrl.com/api/v1/order/continue.json")
+             .with(body: hash_including("ids" => "1,2", "categoryId" => "4", "date" => "2028-01-01"))
+             .to_return(
+               status: 200,
+               body: { "success" => true, "insertIds" => [3, 4] }.to_json,
+               headers: { "Content-Type" => "application/json" }
+             )
+
+      result = CashCtrl::Order.continue(ids: [1, 2], category_id: 4, date: "2028-01-01")
+
+      assert result["success"]
+      assert_requested stub
     end
 
     it "gets order dossier" do
@@ -76,24 +101,49 @@ class OrderTest < Minitest::Spec
       assert_equal 1, dossier["data"].count
     end
 
-    it "adds to dossier" do
-      stub_cashctrl_request(:post, "order/dossier_add.json",
-        response_body: { "success" => true }
-      )
+    it "adds orders to a dossier" do
+      stub = stub_request(:post, "https://testorg.cashctrl.com/api/v1/order/dossier_add.json")
+             .with(body: hash_including("groupId" => "7", "ids" => "10,20"))
+             .to_return(
+               status: 200,
+               body: { "success" => true }.to_json,
+               headers: { "Content-Type" => "application/json" }
+             )
 
-      result = CashCtrl::Order.dossier_add(id: 1, dossier_ids: [10, 20])
+      result = CashCtrl::Order.dossier_add(group_id: 7, ids: [10, 20])
 
       assert result["success"]
+      assert_requested stub
     end
 
-    it "removes from dossier" do
-      stub_cashctrl_request(:post, "order/dossier_remove.json",
-        response_body: { "success" => true }
-      )
+    it "removes orders from a dossier" do
+      stub = stub_request(:post, "https://testorg.cashctrl.com/api/v1/order/dossier_remove.json")
+             .with(body: hash_including("groupId" => "7", "ids" => "10"))
+             .to_return(
+               status: 200,
+               body: { "success" => true }.to_json,
+               headers: { "Content-Type" => "application/json" }
+             )
 
-      result = CashCtrl::Order.dossier_remove(id: 1, dossier_ids: [10])
+      result = CashCtrl::Order.dossier_remove(group_id: 7, ids: 10)
 
       assert result["success"]
+      assert_requested stub
+    end
+
+    it "updates order attachments" do
+      stub = stub_request(:post, "https://testorg.cashctrl.com/api/v1/order/update_attachments.json")
+             .with(body: hash_including("id" => "1", "fileIds" => "5,6"))
+             .to_return(
+               status: 200,
+               body: { "success" => true }.to_json,
+               headers: { "Content-Type" => "application/json" }
+             )
+
+      result = CashCtrl::Order.update_attachments(id: 1, file_ids: [5, 6])
+
+      assert result["success"]
+      assert_requested stub
     end
   end
 
@@ -110,24 +160,82 @@ class OrderTest < Minitest::Spec
       assert_instance_of CashCtrl::Models::OrderDocument, doc
     end
 
-    it "reads document as PDF" do
-      stub_request(:get, %r{https://testorg\.cashctrl\.com/api/v1/order/document/read\.pdf}).to_return(
-        status: 200, body: "%PDF-1.4", headers: { "Content-Type" => "application/pdf" }
-      )
+    it "reads documents as PDF" do
+      stub = stub_request(:get, "https://testorg.cashctrl.com/api/v1/order/document/read.pdf")
+             .with(query: hash_including("ids" => "1,2"))
+             .to_return(
+               status: 200,
+               body: "%PDF-1.4",
+               headers: { "Content-Type" => "application/pdf" }
+             )
 
-      pdf = CashCtrl::Order::Document.read_pdf(id: 1)
+      pdf = CashCtrl::Order::Document.read_pdf(ids: [1, 2])
 
       assert_includes pdf, "%PDF"
+      assert_requested stub
     end
 
-    it "sends document via email" do
-      stub_cashctrl_request(:post, "order/document/mail.json",
-        response_body: { "success" => true }
+    it "reads documents as ZIP" do
+      stub = stub_request(:get, "https://testorg.cashctrl.com/api/v1/order/document/read.zip")
+             .with(query: hash_including("ids" => "1,2"))
+             .to_return(
+               status: 200,
+               body: "PK",
+               headers: { "Content-Type" => "application/zip" }
+             )
+
+      zip = CashCtrl::Order::Document.read_zip(ids: [1, 2])
+
+      assert_equal "PK", zip
+      assert_requested stub
+    end
+
+    it "sends documents via email" do
+      stub = stub_request(:post, "https://testorg.cashctrl.com/api/v1/order/document/mail.json")
+             .with(
+               body: hash_including(
+                 "orderIds" => "1",
+                 "mailFrom" => "billing@example.com",
+                 "mailTo" => "client@example.com",
+                 "mailSubject" => "Invoice",
+                 "mailText" => "Please find attached",
+                 "isCopyToMe" => "true"
+               )
+             )
+             .to_return(
+               status: 200,
+               body: { "success" => true }.to_json,
+               headers: { "Content-Type" => "application/json" }
+             )
+
+      result = CashCtrl::Order::Document.mail(
+        order_ids: 1,
+        mail_from: "billing@example.com",
+        mail_to: "client@example.com",
+        mail_subject: "Invoice",
+        mail_text: "Please find attached",
+        is_copy_to_me: true
       )
 
-      result = CashCtrl::Order::Document.mail(id: 1, recipient_email: "client@example.com")
-
       assert result["success"]
+      assert_requested stub
+    end
+  end
+
+  describe "Order::Payment" do
+    it "downloads a payment file" do
+      stub = stub_request(:get, "https://testorg.cashctrl.com/api/v1/order/payment/download")
+             .with(query: hash_including("orderIds" => "1,2", "date" => "2028-01-31", "isCombine" => "true"))
+             .to_return(
+               status: 200,
+               body: "<Document/>",
+               headers: { "Content-Type" => "application/xml" }
+             )
+
+      file = CashCtrl::Order::Payment.download(order_ids: [1, 2], date: "2028-01-31", is_combine: true)
+
+      assert_equal "<Document/>", file
+      assert_requested stub
     end
   end
 
