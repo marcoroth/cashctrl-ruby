@@ -60,10 +60,11 @@ class CustomFieldTest < Minitest::Spec
       stub_cashctrl_request(:post, "customfield/create.json",
         response_body: { "success" => true, "insertId" => 10 }
       )
+      stub_cashctrl_request(:get, "customfield/read.json", response_body: { "success" => true, "data" => { "id" => 10 } })
 
       result = CashCtrl::CustomField.create(name: "New Field", type: "TEXT")
 
-      assert result["success"]
+      assert_predicate result, :persisted?
     end
 
     it "updates custom field" do

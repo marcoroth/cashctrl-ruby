@@ -35,11 +35,12 @@ class PersonTest < Minitest::Spec
       stub_cashctrl_request(:post, "person/create.json",
         response_body: { "success" => true, "insertId" => 123 }
       )
+      stub_cashctrl_request(:get, "person/read.json", response_body: { "success" => true, "data" => { "id" => 123 } })
 
       result = CashCtrl::Person.create(firstName: "New", lastName: "Person", isCustomer: true)
 
-      assert result["success"]
-      assert_equal 123, result["insertId"]
+      assert_predicate result, :persisted?
+      assert_equal 123, result.id
     end
 
     it "categorizes persons" do

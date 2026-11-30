@@ -47,11 +47,12 @@ class TaxTest < Minitest::Spec
       stub_cashctrl_request(:post, "tax/create.json",
         response_body: { "success" => true, "insertId" => 10 }
       )
+      stub_cashctrl_request(:get, "tax/read.json", response_body: { "success" => true, "data" => { "id" => 10 } })
 
       result = CashCtrl::Tax.create(name: "Custom Tax", percentage: 5.0)
 
-      assert result["success"]
-      assert_equal 10, result["insertId"]
+      assert_predicate result, :persisted?
+      assert_equal 10, result.id
     end
 
     it "updates tax rate" do

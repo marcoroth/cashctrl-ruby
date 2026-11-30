@@ -33,6 +33,7 @@ class OrderTest < Minitest::Spec
       stub_cashctrl_request(:post, "order/create.json",
         response_body: { "success" => true, "insertId" => 456 }
       )
+      stub_cashctrl_request(:get, "order/read.json", response_body: { "success" => true, "data" => { "id" => 456 } })
 
       result = CashCtrl::Order.create(
         associateId: 1,
@@ -40,8 +41,8 @@ class OrderTest < Minitest::Spec
         items: [{ accountId: 100, name: "Service", unitPrice: 100 }].to_json
       )
 
-      assert result["success"]
-      assert_equal 456, result["insertId"]
+      assert_predicate result, :persisted?
+      assert_equal 456, result.id
     end
 
     it "updates order status" do

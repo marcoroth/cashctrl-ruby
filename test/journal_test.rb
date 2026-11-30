@@ -14,6 +14,7 @@ class JournalTest < Minitest::Spec
   describe "Journal.create with account resolution" do
     it "accepts integer account IDs" do
       stub_cashctrl_request(:post, "journal/create.json", response_body: { "success" => true, "insertId" => 1 })
+      stub_cashctrl_request(:get, "journal/read.json", response_body: { "success" => true, "data" => { "id" => 1 } })
 
       result = CashCtrl::Journal.create(
         debitId: 1,
@@ -23,7 +24,7 @@ class JournalTest < Minitest::Spec
         title: "Test entry"
       )
 
-      assert result["success"]
+      assert_predicate result, :persisted?
     end
 
     it "accepts account numbers as strings" do
@@ -38,6 +39,7 @@ class JournalTest < Minitest::Spec
       )
 
       stub_cashctrl_request(:post, "journal/create.json", response_body: { "success" => true, "insertId" => 1 })
+      stub_cashctrl_request(:get, "journal/read.json", response_body: { "success" => true, "data" => { "id" => 1 } })
 
       result = CashCtrl::Journal.create(
         debit: "1000",
@@ -47,11 +49,12 @@ class JournalTest < Minitest::Spec
         title: "Test entry"
       )
 
-      assert result["success"]
+      assert_predicate result, :persisted?
     end
 
     it "accepts Account model objects" do
       stub_cashctrl_request(:post, "journal/create.json", response_body: { "success" => true, "insertId" => 1 })
+      stub_cashctrl_request(:get, "journal/read.json", response_body: { "success" => true, "data" => { "id" => 1 } })
 
       debit_account = CashCtrl::Models::Account.new({ "id" => 10, "number" => "1000" })
       credit_account = CashCtrl::Models::Account.new({ "id" => 20, "number" => "2000" })
@@ -64,7 +67,7 @@ class JournalTest < Minitest::Spec
         title: "Test entry"
       )
 
-      assert result["success"]
+      assert_predicate result, :persisted?
     end
 
     it "raises ArgumentError for invalid account type" do

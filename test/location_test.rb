@@ -47,11 +47,12 @@ class LocationTest < Minitest::Spec
       stub_cashctrl_request(:post, "location/create.json",
         response_body: { "success" => true, "insertId" => 3 }
       )
+      stub_cashctrl_request(:get, "location/read.json", response_body: { "success" => true, "data" => { "id" => 3 } })
 
       result = CashCtrl::Location.create(name: "New Office", address: "789 New St")
 
-      assert result["success"]
-      assert_equal 3, result["insertId"]
+      assert_predicate result, :persisted?
+      assert_equal 3, result.id
     end
 
     it "updates location" do
