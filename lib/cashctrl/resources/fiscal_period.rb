@@ -8,49 +8,47 @@ module CashCtrl
 
       class << self
         def current
-          list.find(&:is_current)
+          new(client).current
         end
 
-        def result(id:)
-          client.get("#{api_path}/result", id: id)
+        def result(...)
+          new(client).result(...)
         end
 
-        def depreciations(id:)
-          client.get("#{api_path}/depreciations.json", id: id)
+        def depreciations(...)
+          new(client).depreciations(...)
         end
 
-        def exchangediff(id:)
-          client.get("#{api_path}/exchangediff.json", id: id)
+        def exchangediff(...)
+          new(client).exchangediff(...)
         end
 
-        def switch(id:)
-          client.post("#{api_path}/switch.json", id: id)
+        def switch(...)
+          new(client).switch(...)
         end
 
-        def book_depreciations(id:)
-          client.post("#{api_path}/bookdepreciations.json", id: id)
+        def book_depreciations(...)
+          new(client).book_depreciations(...)
         end
 
-        def book_exchangediff(id:)
-          client.post("#{api_path}/bookexchangediff.json", id: id)
+        def book_exchangediff(...)
+          new(client).book_exchangediff(...)
         end
 
-        def complete(id:)
-          client.post("#{api_path}/complete.json", id: id)
+        def complete(...)
+          new(client).complete(...)
         end
 
-        def reopen(id:)
-          client.post("#{api_path}/reopen.json", id: id)
+        def reopen(...)
+          new(client).reopen(...)
         end
 
-        def complete_months(id:, months:)
-          months_param = Array(months).join(",")
-          client.post("#{api_path}/complete_months.json", id: id, months: months_param)
+        def complete_months(...)
+          new(client).complete_months(...)
         end
 
-        def reopen_months(id:, months:)
-          months_param = Array(months).join(",")
-          client.post("#{api_path}/reopen_months.json", id: id, months: months_param)
+        def reopen_months(...)
+          new(client).reopen_months(...)
         end
       end
 
@@ -66,38 +64,36 @@ module CashCtrl
         client.get("#{api_path}/depreciations.json", id: id)
       end
 
-      def exchangediff(id:)
-        client.get("#{api_path}/exchangediff.json", id: id)
+      def exchangediff(id: nil, date: nil)
+        client.get("#{api_path}/exchangediff.json", api_params(id: id, date: date))
       end
 
       def switch(id:)
         client.post("#{api_path}/switch.json", id: id)
       end
 
-      def book_depreciations(id:)
-        client.post("#{api_path}/bookdepreciations.json", id: id)
+      def book_depreciations(id:, depreciation:)
+        client.post("#{api_path}/bookdepreciations.json", id: id, depreciation: csv(depreciation))
       end
 
-      def book_exchangediff(id:)
-        client.post("#{api_path}/bookexchangediff.json", id: id)
+      def book_exchangediff(exchange_diff:, id: nil, date: nil)
+        client.post("#{api_path}/bookexchangediff.json", api_params(exchange_diff: exchange_diff, id: id, date: date))
       end
 
-      def complete(id:)
-        client.post("#{api_path}/complete.json", id: id)
+      def complete(id:, is_salary: nil)
+        client.post("#{api_path}/complete.json", api_params(id: id, is_salary: is_salary))
       end
 
-      def reopen(id:)
-        client.post("#{api_path}/reopen.json", id: id)
+      def reopen(id:, is_salary: nil)
+        client.post("#{api_path}/reopen.json", api_params(id: id, is_salary: is_salary))
       end
 
-      def complete_months(id:, months:)
-        months_param = Array(months).join(",")
-        client.post("#{api_path}/complete_months.json", id: id, months: months_param)
+      def complete_months(id:, months: nil, is_salary: nil)
+        client.post("#{api_path}/complete_months.json", api_params(id: id, months: months, is_salary: is_salary))
       end
 
-      def reopen_months(id:, months:)
-        months_param = Array(months).join(",")
-        client.post("#{api_path}/reopen_months.json", id: id, months: months_param)
+      def reopen_months(id:, months: nil, is_salary: nil)
+        client.get("#{api_path}/reopen_months.json", api_params(id: id, months: months, is_salary: is_salary))
       end
     end
   end
