@@ -3,6 +3,8 @@
 module Cashctrl
   module Resources
     class Base
+      PAGE_SIZE = 100
+
       class << self
         def api_path(path = nil)
           if path
@@ -29,8 +31,8 @@ module Cashctrl
           Collection.from_response(response, resource_class: model_class)
         end
 
-        def all(...)
-          list(...)
+        def all(**params)
+          new(client).all(**params)
         end
 
         def read(id:)
@@ -97,8 +99,24 @@ module Cashctrl
         Collection.from_response(response, resource_class: model_class)
       end
 
-      def all(...)
-        list(...)
+      def all(**params)
+        return list(**params) unless method(:list).owner == Base
+
+        page_size = params.fetch(:limit, PAGE_SIZE)
+        start = params.fetch(:start, 0)
+        data = []
+        response = nil
+
+        loop do
+          response = client.get("#{api_path}/list.json", params.merge(start: start, limit: page_size))
+          page = response["data"] || []
+          data.concat(page)
+          start += page.size
+
+          break if page.size < page_size || data.size >= response["total"].to_i
+        end
+
+        Collection.from_response(response.merge("data" => data, "total" => data.size), resource_class: model_class)
       end
 
       def read(id:)
