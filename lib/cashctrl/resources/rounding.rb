@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Cashctrl
+module CashCtrl
   module Resources
     class Rounding < Base
       api_path "rounding"

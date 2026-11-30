@@ -2,7 +2,7 @@
 
 # This file is auto-generated from schema.yml. Do not edit manually.
 
-module Cashctrl
+module CashCtrl
   module Models
     class FiscalPeriodTask < Resource
       attribute :fiscal_period_id, type: :integer

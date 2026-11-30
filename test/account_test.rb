@@ -8,7 +8,7 @@ class AccountTest < Minitest::Spec
   end
 
   after do
-    Cashctrl.reset!
+    CashCtrl.reset!
   end
 
   describe "Account" do
@@ -17,7 +17,7 @@ class AccountTest < Minitest::Spec
         status: 200, body: "12345.67", headers: {}
       )
 
-      balance = Cashctrl::Account.balance(id: 1)
+      balance = CashCtrl::Account.balance(id: 1)
 
       assert_instance_of BigDecimal, balance
       assert_equal BigDecimal("12345.67"), balance
@@ -28,7 +28,7 @@ class AccountTest < Minitest::Spec
         status: 200, body: "9999.99", headers: {}
       )
 
-      balance = Cashctrl::Account.balance(id: 1, date: "2024-12-31")
+      balance = CashCtrl::Account.balance(id: 1, date: "2024-12-31")
 
       assert_equal BigDecimal("9999.99"), balance
     end
@@ -38,7 +38,7 @@ class AccountTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Account.categorize(ids: [1, 2, 3], target: 5)
+      result = CashCtrl::Account.categorize(ids: [1, 2, 3], target: 5)
 
       assert result["success"]
     end
@@ -48,7 +48,7 @@ class AccountTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Account.update_attachments(id: 1, file_ids: [10, 20])
+      result = CashCtrl::Account.update_attachments(id: 1, file_ids: [10, 20])
 
       assert result["success"]
     end
@@ -63,7 +63,7 @@ class AccountTest < Minitest::Spec
         }
       )
 
-      account = Cashctrl::Account.find_by_number("9999")
+      account = CashCtrl::Account.find_by_number("9999")
 
       assert_nil account
     end
@@ -81,7 +81,7 @@ class AccountTest < Minitest::Spec
         }
       )
 
-      categories = Cashctrl::Account::Category.list
+      categories = CashCtrl::Account::Category.list
 
       assert_equal 2, categories.count
     end
@@ -95,7 +95,7 @@ class AccountTest < Minitest::Spec
         }
       )
 
-      tree = Cashctrl::Account::Category.tree
+      tree = CashCtrl::Account::Category.tree
 
       assert_equal 1, tree["data"].count
     end
@@ -107,7 +107,7 @@ class AccountTest < Minitest::Spec
         status: 200, body: "5000.00", headers: {}
       )
 
-      balance = Cashctrl::Account::CostCenter.balance(id: 1)
+      balance = CashCtrl::Account::CostCenter.balance(id: 1)
 
       assert_instance_of BigDecimal, balance
       assert_equal BigDecimal("5000.00"), balance

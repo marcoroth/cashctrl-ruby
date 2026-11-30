@@ -8,7 +8,7 @@ class SettingTest < Minitest::Spec
   end
 
   after do
-    Cashctrl.reset!
+    CashCtrl.reset!
   end
 
   describe "Setting" do
@@ -22,7 +22,7 @@ class SettingTest < Minitest::Spec
         }
       )
 
-      settings = Cashctrl::Setting.read
+      settings = CashCtrl::Setting.read
 
       assert_equal "My Company", settings["companyName"]
       assert_equal 1, settings["defaultCurrencyId"]
@@ -33,7 +33,7 @@ class SettingTest < Minitest::Spec
         status: 200, body: "My Company Name", headers: {}
       )
 
-      value = Cashctrl::Setting.get(name: "companyName")
+      value = CashCtrl::Setting.get(name: "companyName")
 
       assert_equal "My Company Name", value
     end
@@ -43,26 +43,26 @@ class SettingTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::Setting.update(id: 1, companyName: "New Company Name")
+      result = CashCtrl::Setting.update(id: 1, companyName: "New Company Name")
 
       assert result["success"]
     end
 
     it "raises NotImplementedError for list" do
       assert_raises(NotImplementedError) do
-        Cashctrl::Setting.list
+        CashCtrl::Setting.list
       end
     end
 
     it "raises NotImplementedError for create" do
       assert_raises(NotImplementedError) do
-        Cashctrl::Setting.create(name: "test")
+        CashCtrl::Setting.create(name: "test")
       end
     end
 
     it "raises NotImplementedError for delete" do
       assert_raises(NotImplementedError) do
-        Cashctrl::Setting.delete(ids: [1])
+        CashCtrl::Setting.delete(ids: [1])
       end
     end
   end

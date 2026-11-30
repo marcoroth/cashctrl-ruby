@@ -5,7 +5,7 @@ require "test_helper"
 class ClientTest < Minitest::Spec
   describe "Client" do
     it "initializes with org and api_key" do
-      client = Cashctrl::Client.new(org: "myorg", api_key: "mykey")
+      client = CashCtrl::Client.new(org: "myorg", api_key: "mykey")
 
       assert_equal "myorg", client.config.org
       assert_equal "mykey", client.config.api_key
@@ -13,42 +13,42 @@ class ClientTest < Minitest::Spec
     end
 
     it "initializes with custom language" do
-      client = Cashctrl::Client.new(org: "myorg", api_key: "mykey", language: "de")
+      client = CashCtrl::Client.new(org: "myorg", api_key: "mykey", language: "de")
 
       assert_equal "de", client.config.language
     end
 
     it "provides resource accessors" do
-      client = Cashctrl::Client.new(org: "myorg", api_key: "mykey")
+      client = CashCtrl::Client.new(org: "myorg", api_key: "mykey")
 
-      assert_instance_of Cashctrl::Resources::Account, client.accounts
-      assert_instance_of Cashctrl::Resources::Person, client.persons
-      assert_instance_of Cashctrl::Resources::Order, client.orders
-      assert_instance_of Cashctrl::Resources::Journal, client.journal_entries
-      assert_instance_of Cashctrl::Resources::Currency, client.currencies
-      assert_instance_of Cashctrl::Resources::Tax, client.taxes
+      assert_instance_of CashCtrl::Resources::Account, client.accounts
+      assert_instance_of CashCtrl::Resources::Person, client.persons
+      assert_instance_of CashCtrl::Resources::Order, client.orders
+      assert_instance_of CashCtrl::Resources::Journal, client.journal_entries
+      assert_instance_of CashCtrl::Resources::Currency, client.currencies
+      assert_instance_of CashCtrl::Resources::Tax, client.taxes
     end
 
     it "provides nested resource accessors" do
-      client = Cashctrl::Client.new(org: "myorg", api_key: "mykey")
+      client = CashCtrl::Client.new(org: "myorg", api_key: "mykey")
 
-      assert_instance_of Cashctrl::Resources::Account::Category, client.account_categories
-      assert_instance_of Cashctrl::Resources::Account::CostCenter, client.account_cost_centers
-      assert_instance_of Cashctrl::Resources::Person::Category, client.person_categories
-      assert_instance_of Cashctrl::Resources::Order::Category, client.order_categories
+      assert_instance_of CashCtrl::Resources::Account::Category, client.account_categories
+      assert_instance_of CashCtrl::Resources::Account::CostCenter, client.account_cost_centers
+      assert_instance_of CashCtrl::Resources::Person::Category, client.person_categories
+      assert_instance_of CashCtrl::Resources::Order::Category, client.order_categories
     end
 
     it "passes client to resource instances" do
-      client = Cashctrl::Client.new(org: "myorg", api_key: "mykey")
+      client = CashCtrl::Client.new(org: "myorg", api_key: "mykey")
       accounts = client.accounts
 
       assert_equal client, accounts.client
     end
 
     it "validates configuration before making requests" do
-      client = Cashctrl::Client.new(org: nil, api_key: nil)
+      client = CashCtrl::Client.new(org: nil, api_key: nil)
 
-      assert_raises(Cashctrl::ConfigurationError) do
+      assert_raises(CashCtrl::ConfigurationError) do
         client.connection
       end
     end
@@ -60,7 +60,7 @@ class ClientTest < Minitest::Spec
     end
 
     after do
-      Cashctrl.reset!
+      CashCtrl.reset!
     end
 
     it "encodes array and hash params as JSON" do
@@ -68,7 +68,7 @@ class ClientTest < Minitest::Spec
              .with(body: hash_including("items" => '[{"accountId":1,"debit":500}]', "title" => "Entry", "lang" => "en"))
              .to_return(status: 200, body: { "success" => true }.to_json, headers: { "Content-Type" => "application/json" })
 
-      Cashctrl.client.post("journal/create.json", items: [{ accountId: 1, debit: 500 }], title: "Entry")
+      CashCtrl.client.post("journal/create.json", items: [{ accountId: 1, debit: 500 }], title: "Entry")
 
       assert_requested stub
     end
@@ -76,8 +76,8 @@ class ClientTest < Minitest::Spec
     it "raises PermissionError on 403" do
       stub_cashctrl_request(:get, "account/list.json", response_body: {}, status: 403)
 
-      assert_raises(Cashctrl::PermissionError) do
-        Cashctrl.client.get("account/list.json")
+      assert_raises(CashCtrl::PermissionError) do
+        CashCtrl.client.get("account/list.json")
       end
     end
 
@@ -87,7 +87,7 @@ class ClientTest < Minitest::Spec
       )
       stub_request(:get, "https://storage.example.com/file.pdf").to_return(status: 200, body: "%PDF-1.4")
 
-      assert_equal "%PDF-1.4", Cashctrl.client.get_raw("file/get", id: 1)
+      assert_equal "%PDF-1.4", CashCtrl.client.get_raw("file/get", id: 1)
     end
 
     it "uploads raw content with PUT" do
@@ -95,7 +95,7 @@ class ClientTest < Minitest::Spec
              .with(body: "content", headers: { "Content-Type" => "application/pdf" })
              .to_return(status: 200)
 
-      Cashctrl.client.put_raw("https://storage.example.com/upload", "content", content_type: "application/pdf")
+      CashCtrl.client.put_raw("https://storage.example.com/upload", "content", content_type: "application/pdf")
 
       assert_requested stub
     end
@@ -103,8 +103,8 @@ class ClientTest < Minitest::Spec
     it "raises when an upload fails" do
       stub_request(:put, "https://storage.example.com/upload").to_return(status: 403)
 
-      assert_raises(Cashctrl::Error) do
-        Cashctrl.client.put_raw("https://storage.example.com/upload", "content")
+      assert_raises(CashCtrl::Error) do
+        CashCtrl.client.put_raw("https://storage.example.com/upload", "content")
       end
     end
   end

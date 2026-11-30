@@ -8,7 +8,7 @@ class CustomFieldTest < Minitest::Spec
   end
 
   after do
-    Cashctrl.reset!
+    CashCtrl.reset!
   end
 
   describe "CustomField" do
@@ -23,10 +23,10 @@ class CustomFieldTest < Minitest::Spec
         }
       )
 
-      fields = Cashctrl::CustomField.list
+      fields = CashCtrl::CustomField.list
 
       assert_equal 2, fields.count
-      assert_instance_of Cashctrl::Models::CustomField, fields.first
+      assert_instance_of CashCtrl::Models::CustomField, fields.first
       assert_equal "Project Code", fields.first.name
     end
 
@@ -37,9 +37,9 @@ class CustomFieldTest < Minitest::Spec
         }
       )
 
-      field = Cashctrl::CustomField.read(id: 1)
+      field = CashCtrl::CustomField.read(id: 1)
 
-      assert_instance_of Cashctrl::Models::CustomField, field
+      assert_instance_of CashCtrl::Models::CustomField, field
       assert_equal "Project Code", field.name
     end
 
@@ -50,7 +50,7 @@ class CustomFieldTest < Minitest::Spec
         }
       )
 
-      types = Cashctrl::CustomField.types
+      types = CashCtrl::CustomField.types
 
       assert_includes types["data"], "TEXT"
       assert_includes types["data"], "COMBOBOX"
@@ -61,7 +61,7 @@ class CustomFieldTest < Minitest::Spec
         response_body: { "success" => true, "insertId" => 10 }
       )
 
-      result = Cashctrl::CustomField.create(name: "New Field", type: "TEXT")
+      result = CashCtrl::CustomField.create(name: "New Field", type: "TEXT")
 
       assert result["success"]
     end
@@ -71,7 +71,7 @@ class CustomFieldTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::CustomField.update(id: 1, name: "Updated Field")
+      result = CashCtrl::CustomField.update(id: 1, name: "Updated Field")
 
       assert result["success"]
     end
@@ -81,7 +81,7 @@ class CustomFieldTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::CustomField.reorder(ids: [3, 1, 2])
+      result = CashCtrl::CustomField.reorder(ids: [3, 1, 2])
 
       assert result["success"]
     end
@@ -91,7 +91,7 @@ class CustomFieldTest < Minitest::Spec
         response_body: { "success" => true }
       )
 
-      result = Cashctrl::CustomField.delete(ids: [1])
+      result = CashCtrl::CustomField.delete(ids: [1])
 
       assert result["success"]
     end

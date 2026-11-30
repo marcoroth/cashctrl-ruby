@@ -4,7 +4,7 @@ require_relative "lib/cashctrl/version"
 
 Gem::Specification.new do |spec|
   spec.name = "cashctrl"
-  spec.version = Cashctrl::VERSION
+  spec.version = CashCtrl::VERSION
   spec.authors = ["Marco Roth"]
   spec.email = ["marco.roth@intergga.ch"]
 
