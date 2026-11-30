@@ -19,6 +19,10 @@ module CashCtrl
           client.get("#{api_path}/get", name: name)
         end
 
+        def update(...)
+          new(client).update(...)
+        end
+
         def create(**params)
           raise NotImplementedError, "Setting does not support create, use update instead"
         end
@@ -38,6 +42,10 @@ module CashCtrl
 
       def get(name:)
         client.get("#{api_path}/get", name: name)
+      end
+
+      def update(**settings)
+        client.post("#{api_path}/update.json", settings)
       end
 
       def create(**params)

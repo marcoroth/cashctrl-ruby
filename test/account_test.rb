@@ -99,6 +99,20 @@ class AccountTest < Minitest::Spec
 
       assert_equal 1, tree["data"].count
     end
+
+    it "gets the category tree below a parent" do
+      stub = stub_request(:get, "https://testorg.cashctrl.com/api/v1/account/category/tree.json")
+             .with(query: hash_including("id" => "4"))
+             .to_return(
+               status: 200,
+               body: { "data" => [] }.to_json,
+               headers: { "Content-Type" => "application/json" }
+             )
+
+      CashCtrl::Account::Category.tree(id: 4)
+
+      assert_requested stub
+    end
   end
 
   describe "Account::CostCenter" do

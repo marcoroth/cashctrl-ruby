@@ -38,14 +38,19 @@ class SettingTest < Minitest::Spec
       assert_equal "My Company Name", value
     end
 
-    it "updates settings" do
-      stub_cashctrl_request(:post, "setting/update.json",
-        response_body: { "success" => true }
-      )
+    it "updates settings by name without an id" do
+      stub = stub_request(:post, "https://testorg.cashctrl.com/api/v1/setting/update.json")
+             .with { |request| URI.decode_www_form(request.body).to_h.except("lang") == { "companyName" => "New Company Name" } }
+             .to_return(
+               status: 200,
+               body: { "success" => true }.to_json,
+               headers: { "Content-Type" => "application/json" }
+             )
 
-      result = CashCtrl::Setting.update(id: 1, companyName: "New Company Name")
+      result = CashCtrl::Setting.update(companyName: "New Company Name")
 
       assert result["success"]
+      assert_requested stub
     end
 
     it "raises NotImplementedError for list" do
