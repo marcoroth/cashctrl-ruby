@@ -25,55 +25,14 @@ module CashCtrl
         CashCtrl.client
       end
 
-      def self.list(**params)
-        response = client.get("#{api_path}/list.json", params)
-        Collection.from_response(response, resource_class: model_class)
+      def self.method_missing(name, ...)
+        return super unless public_method_defined?(name)
+
+        new(client).public_send(name, ...)
       end
 
-      def self.all(**params)
-        new(client).all(**params)
-      end
-
-      def self.read(id:)
-        response = client.get("#{api_path}/read.json", id: id)
-        model_class.from_response(response)
-      end
-
-      def self.find(id)
-        read(id: id)
-      end
-
-      def self.create(**params)
-        response = client.post("#{api_path}/create.json", params)
-        wrap_response(response)
-      end
-
-      def self.update(id:, **params)
-        response = client.post("#{api_path}/update.json", { id: id, **params })
-        wrap_response(response)
-      end
-
-      def self.delete(ids:)
-        ids_param = Array(ids).join(",")
-        client.post("#{api_path}/delete.json", ids: ids_param)
-      end
-
-      def self.first
-        list.first
-      end
-
-      def self.last
-        list.last
-      end
-
-      private_class_method def self.wrap_response(response)
-        return response unless response.is_a?(Hash) && response["data"]
-
-        if response["data"].is_a?(Array)
-          Collection.from_response(response, resource_class: model_class)
-        else
-          model_class.from_response(response["data"])
-        end
+      def self.respond_to_missing?(name, include_private = false)
+        public_method_defined?(name) || super
       end
 
       attr_reader :client

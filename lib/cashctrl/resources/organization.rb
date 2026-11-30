@@ -5,10 +5,6 @@ module CashCtrl
     class Organization < Base
       api_path "domain/current"
 
-      def self.logo
-        new(client).logo
-      end
-
       def logo
         client.get_raw("#{api_path}/logo")
       end

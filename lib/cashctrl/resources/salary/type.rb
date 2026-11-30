@@ -7,11 +7,6 @@ module CashCtrl
         api_path "salary/type"
         model_class Models::SalaryType
 
-        def self.categorize(ids:, target:)
-          ids_param = Array(ids).join(",")
-          client.post("#{api_path}/categorize.json", ids: ids_param, target: target)
-        end
-
         def categorize(ids:, target:)
           ids_param = Array(ids).join(",")
           client.post("#{api_path}/categorize.json", ids: ids_param, target: target)

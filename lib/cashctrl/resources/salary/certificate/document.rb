@@ -8,34 +8,6 @@ module CashCtrl
           api_path "salary/certificate/document"
           model_class Models::CertificateDocument
 
-          def self.list
-            raise NotImplementedError, "Salary::Certificate::Document does not support list"
-          end
-
-          def self.create(**params)
-            raise NotImplementedError, "Salary::Certificate::Document does not support create"
-          end
-
-          def self.update(id:, **params)
-            raise NotImplementedError, "Salary::Certificate::Document does not support update"
-          end
-
-          def self.delete(ids:)
-            raise NotImplementedError, "Salary::Certificate::Document does not support delete"
-          end
-
-          def self.read_pdf(...)
-            new(client).read_pdf(...)
-          end
-
-          def self.read_zip(...)
-            new(client).read_zip(...)
-          end
-
-          def self.mail(...)
-            new(client).mail(...)
-          end
-
           def list
             raise NotImplementedError, "Salary::Certificate::Document does not support list"
           end

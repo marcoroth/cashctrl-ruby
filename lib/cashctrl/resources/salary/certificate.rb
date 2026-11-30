@@ -7,14 +7,6 @@ module CashCtrl
         api_path "salary/certificate"
         model_class Models::SalaryCertificate
 
-        def self.create(**params)
-          raise NotImplementedError, "Salary::Certificate does not support create"
-        end
-
-        def self.delete(ids:)
-          raise NotImplementedError, "Salary::Certificate does not support delete"
-        end
-
         def create(**params)
           raise NotImplementedError, "Salary::Certificate does not support create"
         end

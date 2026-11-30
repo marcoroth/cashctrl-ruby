@@ -6,50 +6,6 @@ module CashCtrl
       api_path "fiscalperiod"
       model_class Models::FiscalPeriod
 
-      def self.current
-        new(client).current
-      end
-
-      def self.result(...)
-        new(client).result(...)
-      end
-
-      def self.depreciations(...)
-        new(client).depreciations(...)
-      end
-
-      def self.exchangediff(...)
-        new(client).exchangediff(...)
-      end
-
-      def self.switch(...)
-        new(client).switch(...)
-      end
-
-      def self.book_depreciations(...)
-        new(client).book_depreciations(...)
-      end
-
-      def self.book_exchangediff(...)
-        new(client).book_exchangediff(...)
-      end
-
-      def self.complete(...)
-        new(client).complete(...)
-      end
-
-      def self.reopen(...)
-        new(client).reopen(...)
-      end
-
-      def self.complete_months(...)
-        new(client).complete_months(...)
-      end
-
-      def self.reopen_months(...)
-        new(client).reopen_months(...)
-      end
-
       def current
         list.find(&:is_current)
       end

@@ -7,30 +7,6 @@ module CashCtrl
         api_path "salary/document"
         model_class Models::SalaryDocument
 
-        def self.list
-          raise NotImplementedError, "Salary::Document does not support list"
-        end
-
-        def self.create(**params)
-          raise NotImplementedError, "Salary::Document does not support create"
-        end
-
-        def self.delete(ids:)
-          raise NotImplementedError, "Salary::Document does not support delete"
-        end
-
-        def self.read_pdf(...)
-          new(client).read_pdf(...)
-        end
-
-        def self.read_zip(...)
-          new(client).read_zip(...)
-        end
-
-        def self.mail(...)
-          new(client).mail(...)
-        end
-
         def list
           raise NotImplementedError, "Salary::Document does not support list"
         end

@@ -6,14 +6,6 @@ module CashCtrl
       api_path "customfield"
       model_class Models::CustomField
 
-      def self.types
-        client.get("#{api_path}/types.json")
-      end
-
-      def self.reorder(...)
-        new(client).reorder(...)
-      end
-
       def types
         client.get("#{api_path}/types.json")
       end
