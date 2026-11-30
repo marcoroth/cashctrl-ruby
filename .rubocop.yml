@@ -53,3 +53,7 @@ Layout/ArgumentAlignment:
 
 Layout/MultilineMethodCallBraceLayout:
   EnforcedStyle: new_line
+
+Naming/PredicatePrefix:
+  AllowedMethods:
+    - has_many

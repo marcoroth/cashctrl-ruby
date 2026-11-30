@@ -47,6 +47,10 @@ module CashCtrl
           lines << "      belongs_to :#{name}, resource: \"#{association["resource"]}\""
         end
 
+        (config["has_many"] || {}).each do |name, association|
+          lines << "      has_many :#{name}, resource: \"#{association["resource"]}\", foreign_key: :#{association["foreign_key"]}"
+        end
+
         (config["nested"] || {}).each do |name, nested|
           lines << "      nested :#{name}, model: \"#{camelize(nested["model"])}\""
         end

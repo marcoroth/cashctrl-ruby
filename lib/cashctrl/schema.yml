@@ -100,6 +100,9 @@ person:
     category: { resource: Person::Category }
     superior: { resource: Person }
     location: { resource: Location }
+  has_many:
+    orders: { resource: Order, foreign_key: associate_id }
+    journals: { resource: Journal, foreign_key: associate_id }
   nested:
     attachments: { model: attachment }
 

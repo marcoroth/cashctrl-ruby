@@ -70,6 +70,8 @@ module CashCtrl
       belongs_to :category, resource: "Person::Category"
       belongs_to :superior, resource: "Person"
       belongs_to :location, resource: "Location"
+      has_many :orders, resource: "Order", foreign_key: :associate_id
+      has_many :journals, resource: "Journal", foreign_key: :associate_id
       nested :attachments, model: "Attachment"
     end
   end

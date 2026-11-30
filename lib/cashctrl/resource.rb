@@ -40,6 +40,12 @@ module CashCtrl
       @associations ||= {}
     end
 
+    def self.has_many(name, resource:, foreign_key:)
+      define_method(name) do
+        Resources.const_get(resource).with_client(association_client).where(foreign_key => id)
+      end
+    end
+
     def self.nested(name, model:)
       define_method(name) do
         read_nested(name.to_sym, model)
@@ -134,6 +140,10 @@ module CashCtrl
     def association(name)
       options = self.class.associations.fetch(name.to_sym) { raise ArgumentError, "Unknown association: #{name}" }
       Resources.const_get(options[:resource]).with_client(association_client)
+    end
+
+    def preload_association(name, record)
+      @association_cache[name.to_sym] = [self[self.class.associations[name.to_sym][:foreign_key]].to_i, record]
     end
 
     def association_client
@@ -314,20 +324,25 @@ module CashCtrl
     end
 
     def read_association(name)
-      id = self[self.class.associations[name][:foreign_key]]
-      return nil if id.nil? || id.to_i.zero?
+      id = self[self.class.associations[name][:foreign_key]].to_i
+      return nil if id.zero?
 
       cached = @association_cache[name]
-      return cached if cached && cached.id == id.to_i
+      return cached.last if cached && cached.first == id
 
-      @association_cache[name] = association(name).find(id.to_i)
-    rescue NotFoundError
-      nil
+      record = begin
+        association(name).find(id)
+      rescue NotFoundError
+        nil
+      end
+
+      @association_cache[name] = [id, record]
+      record
     end
 
     def write_association(name, record)
       write_attribute(self.class.associations[name][:foreign_key], record.is_a?(Resource) ? record.id : record)
-      @association_cache[name] = record if record.is_a?(Resource)
+      @association_cache[name] = [record.id, record] if record.is_a?(Resource)
     end
 
     def read_nested(name, model)

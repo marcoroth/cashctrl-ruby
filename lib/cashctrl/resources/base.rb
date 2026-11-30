@@ -90,7 +90,7 @@ module CashCtrl
 
       [
         :where, :order, :limit, :offset, :first, :last, :count, :exists?, :pluck,
-        :find_by, :find_by!, :find_each, :in_batches, :find_in_batches, :delete_all, :destroy_all
+        :find_by, :find_by!, :find_each, :in_batches, :find_in_batches, :delete_all, :destroy_all, :includes
       ].each do |method_name|
         define_method(method_name) do |*args, **kwargs, &block|
           all.public_send(method_name, *args, **kwargs, &block)
