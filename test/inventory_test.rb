@@ -47,10 +47,11 @@ class InventoryTest < Minitest::Spec
       stub_cashctrl_request(:post, "inventory/article/create.json",
         response_body: { "success" => true, "insertId" => 10 }
       )
+      stub_cashctrl_request(:get, "inventory/article/read.json", response_body: { "success" => true, "data" => { "id" => 10 } })
 
       result = CashCtrl::Resources::Inventory::Article.create(name: "New Product", unitPrice: 100)
 
-      assert result["success"]
+      assert_predicate result, :persisted?
     end
 
     it "categorizes articles" do
@@ -150,10 +151,11 @@ class InventoryTest < Minitest::Spec
       stub_cashctrl_request(:post, "inventory/unit/create.json",
         response_body: { "success" => true, "insertId" => 4 }
       )
+      stub_cashctrl_request(:get, "inventory/unit/read.json", response_body: { "success" => true, "data" => { "id" => 4 } })
 
       result = CashCtrl::Resources::Inventory::Unit.create(name: "Liter")
 
-      assert result["success"]
+      assert_predicate result, :persisted?
     end
   end
 end

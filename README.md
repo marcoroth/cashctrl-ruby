@@ -73,8 +73,12 @@ CashCtrl::Account.read(id: 1)
 **Create an account:**
 
 ```ruby
-CashCtrl::Account.create(number: "1000", name: "Cash", category_id: 1)
+account = CashCtrl::Account.create(number: "1000", name: "Cash", category_id: 1)
+account.persisted? # => true
+account.id
 ```
+
+`create` returns the new record, read back from CashCtrl. If CashCtrl rejects it, you get the unsaved record with `errors` filled. `create!` raises `CashCtrl::ValidationError` instead. Resources that have no `read` endpoint return the API response.
 
 **Update an account:**
 
@@ -489,11 +493,14 @@ person.date_birth
 
 #### Accessing Raw API Response
 
-The original API response is always available:
+The original record data is always available, and records returned from `create`, `update` and `save` also keep the raw API response:
 
 ```ruby
 account = CashCtrl::Account.read(id: 1)
-account.raw_data
+account.raw_data # => { "id" => 1, "number" => "1000", ... }
+
+account = CashCtrl::Account.create(number: "1000", name: "Cash", category_id: 1)
+account.response # => { "success" => true, "insertId" => 1, "message" => "..." }
 ```
 
 ### Working with Records

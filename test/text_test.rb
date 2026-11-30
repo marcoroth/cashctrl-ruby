@@ -47,10 +47,11 @@ class TextTest < Minitest::Spec
       stub_cashctrl_request(:post, "text/create.json",
         response_body: { "success" => true, "insertId" => 10 }
       )
+      stub_cashctrl_request(:get, "text/read.json", response_body: { "success" => true, "data" => { "id" => 10 } })
 
       result = CashCtrl::Text.create(name: "New Template", text: "Template content")
 
-      assert result["success"]
+      assert_predicate result, :persisted?
     end
 
     it "updates text template" do

@@ -53,9 +53,15 @@ class ApiTest < Minitest::Spec
         }
       )
 
+      stub_cashctrl_request(:get, "account/read.json",
+        response_body: { "success" => true, "data" => { "id" => 123, "number" => "2000", "name" => "New Account" } }
+      )
+
       result = CashCtrl::Account.create(number: "2000", name: "New Account", categoryId: 1)
 
-      assert_equal 123, result["insertId"]
+      assert_equal 123, result.id
+      assert_equal "New Account", result.name
+      assert_equal 123, result.response["insertId"]
     end
 
     it "updates account" do
@@ -202,7 +208,7 @@ class ApiTest < Minitest::Spec
       )
 
       error = assert_raises(CashCtrl::ValidationError) do
-        CashCtrl::Account.create(number: "1000")
+        CashCtrl::Account.create!(number: "1000")
       end
 
       assert_includes error.message, "Validation failed"
@@ -220,7 +226,7 @@ class ApiTest < Minitest::Spec
       )
 
       error = assert_raises(CashCtrl::ValidationError) do
-        CashCtrl::Journal.create(title: "Incomplete")
+        CashCtrl::Journal.create!(title: "Incomplete")
       end
 
       assert_equal "dateAdded: This field cannot be empty., amount: This field cannot be empty.", error.message

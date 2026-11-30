@@ -99,9 +99,15 @@ module CashCtrl
         read(id: id)
       end
 
-      def create(**params)
-        response = client.post("#{api_path}/create.json", camelize_keys(normalize_attributes(params)))
-        wrap_response(response)
+      def create(...)
+        record = build(...)
+        record.save ? read_back(record) : record
+      end
+
+      def create!(...)
+        record = build(...)
+        record.save!
+        read_back(record)
       end
 
       def update(id:, **changes)
@@ -174,6 +180,14 @@ module CashCtrl
 
       def csv(values)
         Array(values).join(",")
+      end
+
+      def read_back(record)
+        return record if record.new_record?
+
+        record.reload
+      rescue NotImplementedError
+        record.response
       end
 
       def wrap_response(response)
