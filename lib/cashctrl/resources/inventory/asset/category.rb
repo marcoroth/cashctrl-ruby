@@ -9,13 +9,13 @@ module CashCtrl
           model_class Models::Category
 
           class << self
-            def tree
-              client.get("#{api_path}/tree.json")
+            def tree(...)
+              new(client).tree(...)
             end
           end
 
-          def tree
-            client.get("#{api_path}/tree.json")
+          def tree(id: nil)
+            client.get("#{api_path}/tree.json", api_params(id: id))
           end
         end
       end

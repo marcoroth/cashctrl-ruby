@@ -150,6 +150,7 @@ CashCtrl::Account.balance(id: 1, date: "2024-12-31")
 ```ruby
 CashCtrl::Account::Category.list
 CashCtrl::Account::Category.tree
+CashCtrl::Account::Category.tree(id: 4)
 ```
 
 **Bank accounts:**
